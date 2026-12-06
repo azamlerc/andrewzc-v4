@@ -1,0 +1,32 @@
+name: Europe and Americas metro route previews
+on:
+  push:
+    branches: [europe-americas-metro-routes]
+    paths:
+      - '.github/workflows/europe-americas-metro-exports.yml'
+      - 'migrations/europe-americas-metro-scopes.json'
+      - 'migrations/normalize-metro-exports.mjs'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        systems: ["moscow istanbul santiago","sao-paulo munich buenos-aires","rome saint-petersburg toronto","athens lille bucharest","vancouver kyiv sofia","caracas nuremberg copenhagen","rio-de-janeiro amsterdam atlanta","monterrey toulouse minsk","panama-city lima helsinki","kharkiv marseille turin","salvador belo-horizonte los-angeles","cleveland thessaloniki brescia","san-juan glasgow nizhny-novgorod","quito lausanne catania","kazan samara genoa","dnipro"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Normalize route geometry
+        env:
+          SYSTEMS: ${{ matrix.systems }}
+        run: |
+          cp migrations/europe-americas-metro-scopes.json migrations/completed-metro-scopes.json
+          node migrations/normalize-metro-exports.mjs $SYSTEMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: metro-preview-${{ strategy.job-index }}
+          path: output/metro-exports/*
