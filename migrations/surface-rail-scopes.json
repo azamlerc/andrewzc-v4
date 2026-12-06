@@ -1478,5 +1478,48 @@
     },
     "sourceUrl": "https://metrostlouis.org/Transit/google_transit.zip",
     "sourceType": "gtfs"
+  },
+  "london": {
+    "name": "London DLR",
+    "mode": "light-rail",
+    "slug": "london",
+    "color": "#00afad",
+    "lines": {
+      "bank-lewisham": {
+        "ref": [
+          "B-L"
+        ],
+        "label": "Bank–Lewisham",
+        "name": "^DLR:"
+      },
+      "bank-woolwich": {
+        "ref": [
+          "B-WA"
+        ],
+        "label": "Bank–Woolwich Arsenal",
+        "name": "^DLR:"
+      },
+      "tower-gateway-beckton": {
+        "ref": [
+          "TG-B"
+        ],
+        "label": "Tower Gateway–Beckton",
+        "name": "^DLR:"
+      },
+      "stratford-lewisham": {
+        "ref": [
+          "S-L"
+        ],
+        "label": "Stratford–Lewisham",
+        "name": "^DLR:"
+      },
+      "stratford-international-woolwich": {
+        "ref": [
+          "SI-WA"
+        ],
+        "label": "Stratford International–Woolwich Arsenal",
+        "name": "^DLR:"
+      }
+    }
   }
 }
