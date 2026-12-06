@@ -1,0 +1,1482 @@
+{
+  "addis-ababa": {
+    "name": "Addis Ababa",
+    "mode": "light-rail",
+    "slug": "addis_ababa",
+    "lines": {
+      "e-w": {
+        "ref": [
+          "E-W"
+        ],
+        "label": "East–West Line"
+      },
+      "s-n": {
+        "ref": [
+          "S-N"
+        ],
+        "label": "North–South Line"
+      }
+    }
+  },
+  "baltimore": {
+    "name": "Baltimore",
+    "mode": "light-rail",
+    "slug": "baltimore",
+    "lines": {
+      "lr": {
+        "ref": [
+          "LR"
+        ],
+        "label": "Light RailLink"
+      }
+    }
+  },
+  "boston": {
+    "name": "Boston",
+    "mode": "light-rail",
+    "slug": "boston",
+    "lines": {
+      "green-b": {
+        "ref": [
+          "Green-B"
+        ],
+        "label": "Line Green-B"
+      },
+      "green-c": {
+        "ref": [
+          "Green-C"
+        ],
+        "label": "Line Green-C"
+      },
+      "green-d": {
+        "ref": [
+          "Green-D"
+        ],
+        "label": "Line Green-D"
+      },
+      "green-e": {
+        "ref": [
+          "Green-E"
+        ],
+        "label": "Line Green-E"
+      }
+    }
+  },
+  "buffalo": {
+    "name": "Buffalo",
+    "mode": "light-rail",
+    "slug": "buffalo",
+    "lines": {
+      "metro": {
+        "ref": [
+          "Metro"
+        ],
+        "label": "Metro Rail"
+      }
+    }
+  },
+  "calgary": {
+    "name": "Calgary",
+    "mode": "light-rail",
+    "slug": "calgary",
+    "lines": {
+      "201": {
+        "ref": [
+          "201"
+        ],
+        "label": "Red Line"
+      },
+      "202": {
+        "ref": [
+          "202"
+        ],
+        "label": "Blue Line"
+      }
+    }
+  },
+  "charlotte": {
+    "name": "Charlotte",
+    "mode": "light-rail",
+    "slug": "charlotte",
+    "lines": {
+      "blue": {
+        "ref": [
+          "Blue"
+        ],
+        "label": "Blue Line"
+      }
+    }
+  },
+  "cleveland": {
+    "name": "Cleveland",
+    "mode": "light-rail",
+    "slug": "cleveland",
+    "lines": {
+      "blue": {
+        "ref": [
+          "Blue",
+          "67AX Blue"
+        ],
+        "label": "Blue Line"
+      },
+      "green": {
+        "ref": [
+          "Green",
+          "67AX"
+        ],
+        "label": "Green Line"
+      }
+    }
+  },
+  "dallas": {
+    "name": "Dallas",
+    "mode": "light-rail",
+    "slug": "dallas",
+    "lines": {
+      "red": {
+        "ref": [
+          "RED"
+        ],
+        "label": "Red Line"
+      },
+      "blue": {
+        "ref": [
+          "BLUE"
+        ],
+        "label": "Blue Line"
+      },
+      "green": {
+        "ref": [
+          "GREEN"
+        ],
+        "label": "Green Line"
+      },
+      "orange": {
+        "ref": [
+          "ORANGE"
+        ],
+        "label": "Orange Line"
+      }
+    }
+  },
+  "denver": {
+    "name": "Denver",
+    "mode": "light-rail",
+    "slug": "denver",
+    "lines": {
+      "d": {
+        "ref": [
+          "D"
+        ],
+        "label": "Line D"
+      },
+      "e": {
+        "ref": [
+          "E"
+        ],
+        "label": "Line E"
+      },
+      "h": {
+        "ref": [
+          "H"
+        ],
+        "label": "Line H"
+      },
+      "w": {
+        "ref": [
+          "W"
+        ],
+        "label": "Line W"
+      },
+      "r": {
+        "ref": [
+          "R"
+        ],
+        "label": "Line R"
+      },
+      "l": {
+        "ref": [
+          "L"
+        ],
+        "label": "Line L"
+      }
+    }
+  },
+  "edmonton": {
+    "name": "Edmonton",
+    "mode": "light-rail",
+    "slug": "edmonton",
+    "lines": {
+      "capital": {
+        "ref": [
+          "Capital"
+        ],
+        "label": "Capital Line"
+      },
+      "metro": {
+        "ref": [
+          "Metro"
+        ],
+        "label": "Metro Rail"
+      },
+      "valley": {
+        "ref": [
+          "Valley"
+        ],
+        "label": "Valley Line"
+      }
+    }
+  },
+  "frankfurt": {
+    "name": "Frankfurt",
+    "mode": "light-rail",
+    "slug": "frankfurt",
+    "lines": {
+      "u1": {
+        "ref": [
+          "U1"
+        ],
+        "label": "Line U1"
+      },
+      "u2": {
+        "ref": [
+          "U2"
+        ],
+        "label": "Line U2"
+      },
+      "u3": {
+        "ref": [
+          "U3"
+        ],
+        "label": "Line U3"
+      },
+      "u4": {
+        "ref": [
+          "U4"
+        ],
+        "label": "Line U4"
+      },
+      "u5": {
+        "ref": [
+          "U5"
+        ],
+        "label": "Line U5"
+      },
+      "u6": {
+        "ref": [
+          "U6"
+        ],
+        "label": "Line U6"
+      },
+      "u7": {
+        "ref": [
+          "U7"
+        ],
+        "label": "Line U7"
+      },
+      "u8": {
+        "ref": [
+          "U8"
+        ],
+        "label": "Line U8"
+      },
+      "u9": {
+        "ref": [
+          "U9"
+        ],
+        "label": "Line U9"
+      }
+    }
+  },
+  "guadalajara": {
+    "name": "Guadalajara",
+    "mode": "light-rail",
+    "slug": "guadalajara",
+    "lines": {
+      "tl-1": {
+        "ref": [
+          "TL-1"
+        ],
+        "label": "Line TL-1"
+      },
+      "tl-2": {
+        "ref": [
+          "TL-2"
+        ],
+        "label": "Line TL-2"
+      },
+      "tl-3": {
+        "ref": [
+          "TL-3"
+        ],
+        "label": "Line TL-3"
+      },
+      "tl-4": {
+        "ref": [
+          "TL-4"
+        ],
+        "label": "Line TL-4"
+      }
+    }
+  },
+  "houston": {
+    "name": "Houston",
+    "mode": "light-rail",
+    "slug": "houston",
+    "lines": {
+      "red": {
+        "ref": [
+          "Red"
+        ],
+        "label": "Red Line"
+      },
+      "green": {
+        "ref": [
+          "Green"
+        ],
+        "label": "Green Line"
+      },
+      "purple": {
+        "ref": [
+          "Purple"
+        ],
+        "label": "Purple Line"
+      }
+    }
+  },
+  "los-angeles": {
+    "name": "Los Angeles",
+    "mode": "light-rail",
+    "slug": "los_angeles",
+    "lines": {
+      "a": {
+        "ref": [
+          "A"
+        ],
+        "label": "Line A"
+      },
+      "c": {
+        "ref": [
+          "C"
+        ],
+        "label": "Line C"
+      },
+      "e": {
+        "ref": [
+          "E"
+        ],
+        "label": "Line E"
+      },
+      "k": {
+        "ref": [
+          "K"
+        ],
+        "label": "Line K"
+      }
+    }
+  },
+  "mexico-city": {
+    "name": "Mexico City",
+    "mode": "light-rail",
+    "slug": "mexico_city",
+    "lines": {
+      "1": {
+        "ref": [
+          "L1"
+        ],
+        "label": "Tren Ligero"
+      }
+    }
+  },
+  "minneapolis": {
+    "name": "Minneapolis",
+    "mode": "light-rail",
+    "slug": "minneapolis-st_paul",
+    "lines": {
+      "901": {
+        "ref": [
+          "901"
+        ],
+        "label": "Blue Line"
+      },
+      "902": {
+        "ref": [
+          "902"
+        ],
+        "label": "Green Line"
+      }
+    }
+  },
+  "newark": {
+    "name": "Newark",
+    "mode": "light-rail",
+    "slug": "newark",
+    "lines": {
+      "city-subway": {
+        "ref": [
+          "7",
+          "NLR"
+        ],
+        "label": "City Subway",
+        "color": "#3096c2",
+        "name": "Grove Street"
+      },
+      "broad-street": {
+        "ref": [
+          "7"
+        ],
+        "label": "Broad Street",
+        "color": "#ffcb35",
+        "name": "Broad Street"
+      }
+    }
+  },
+  "norfolk": {
+    "name": "Norfolk",
+    "mode": "light-rail",
+    "slug": "norfolk",
+    "lines": {
+      "tide": {
+        "ref": [
+          "Tide"
+        ],
+        "label": "Line Tide"
+      }
+    }
+  },
+  "phoenix": {
+    "name": "Phoenix",
+    "mode": "light-rail",
+    "slug": "phoenix",
+    "lines": {
+      "a": {
+        "ref": [
+          "A"
+        ],
+        "label": "Line A"
+      },
+      "b": {
+        "ref": [
+          "B"
+        ],
+        "label": "Line B"
+      }
+    }
+  },
+  "pittsburgh": {
+    "name": "Pittsburgh",
+    "mode": "light-rail",
+    "slug": "pittsburgh",
+    "lines": {
+      "red": {
+        "ref": [
+          "Red"
+        ],
+        "label": "Red Line"
+      },
+      "blue": {
+        "ref": [
+          "Blue"
+        ],
+        "label": "Blue Line"
+      },
+      "silver": {
+        "ref": [
+          "Silver"
+        ],
+        "label": "Silver Line"
+      }
+    }
+  },
+  "portland": {
+    "name": "Portland",
+    "mode": "light-rail",
+    "slug": "portland",
+    "lines": {
+      "blue": {
+        "ref": [
+          "Blue"
+        ],
+        "label": "Blue Line"
+      },
+      "green": {
+        "ref": [
+          "Green"
+        ],
+        "label": "Green Line"
+      },
+      "orange": {
+        "ref": [
+          "Orange"
+        ],
+        "label": "Orange Line"
+      },
+      "red": {
+        "ref": [
+          "Red"
+        ],
+        "label": "Red Line"
+      },
+      "yellow": {
+        "ref": [
+          "Yellow"
+        ],
+        "label": "Yellow Line"
+      }
+    }
+  },
+  "sacramento": {
+    "name": "Sacramento",
+    "mode": "light-rail",
+    "slug": "sacramento",
+    "lines": {
+      "blue": {
+        "ref": [
+          "Blue"
+        ],
+        "label": "Blue Line"
+      },
+      "gold": {
+        "ref": [
+          "Gold"
+        ],
+        "label": "Gold Line"
+      },
+      "green": {
+        "ref": [
+          "Green"
+        ],
+        "label": "Green Line"
+      }
+    }
+  },
+  "salt-lake-city": {
+    "name": "Salt Lake City",
+    "mode": "light-rail",
+    "slug": "salt_lake_city",
+    "lines": {
+      "701": {
+        "ref": [
+          "701"
+        ],
+        "label": "Blue Line"
+      },
+      "703": {
+        "ref": [
+          "703"
+        ],
+        "label": "Red Line"
+      },
+      "704": {
+        "ref": [
+          "704"
+        ],
+        "label": "Green Line"
+      }
+    }
+  },
+  "san-diego": {
+    "name": "San Diego",
+    "mode": "light-rail",
+    "slug": "san_diego",
+    "lines": {
+      "510": {
+        "ref": [
+          "510"
+        ],
+        "label": "Blue Line"
+      },
+      "520": {
+        "ref": [
+          "520"
+        ],
+        "label": "Orange Line"
+      },
+      "530": {
+        "ref": [
+          "530"
+        ],
+        "label": "Green Line"
+      },
+      "copper": {
+        "ref": [
+          "Copper Line: Santee Town Center => El Cajon Transit Center",
+          "Copper Line: El Cajon Transit Center => Santee Town Center"
+        ],
+        "label": "Copper Line"
+      }
+    }
+  },
+  "san-jose": {
+    "name": "San Jose",
+    "mode": "light-rail",
+    "slug": "san_jos-santa_clara",
+    "lines": {
+      "blue": {
+        "ref": [
+          "Blue"
+        ],
+        "label": "Blue Line"
+      },
+      "green": {
+        "ref": [
+          "Green"
+        ],
+        "label": "Green Line"
+      },
+      "orange": {
+        "ref": [
+          "Orange"
+        ],
+        "label": "Orange Line"
+      }
+    }
+  },
+  "seattle": {
+    "name": "Seattle",
+    "mode": "light-rail",
+    "slug": "seattle",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      }
+    }
+  },
+  "den-haag": {
+    "name": "Den Haag",
+    "mode": "tram",
+    "slug": "raw_den-haag",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Tram 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Tram 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Tram 3"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Tram 4"
+      },
+      "6": {
+        "ref": [
+          "6"
+        ],
+        "label": "Tram 6"
+      },
+      "9": {
+        "ref": [
+          "9"
+        ],
+        "label": "Tram 9"
+      },
+      "10": {
+        "ref": [
+          "10"
+        ],
+        "label": "Tram 10",
+        "color": "#8c8c8c"
+      },
+      "11": {
+        "ref": [
+          "11"
+        ],
+        "label": "Tram 11"
+      },
+      "12": {
+        "ref": [
+          "12"
+        ],
+        "label": "Tram 12"
+      },
+      "15": {
+        "ref": [
+          "15"
+        ],
+        "label": "Tram 15"
+      },
+      "16": {
+        "ref": [
+          "16"
+        ],
+        "label": "Tram 16",
+        "color": "#813318"
+      },
+      "17": {
+        "ref": [
+          "17"
+        ],
+        "label": "Tram 17"
+      },
+      "19": {
+        "ref": [
+          "19"
+        ],
+        "label": "Tram 19"
+      },
+      "34": {
+        "ref": [
+          "34"
+        ],
+        "label": "Tram 34"
+      }
+    },
+    "sourceUrl": "https://api.openstreetmap.org/api/0.6/",
+    "osmMatch": "^HTM |Rail Haaglanden"
+  },
+  "bielefeld": {
+    "name": "Bielefeld",
+    "mode": "light-rail",
+    "slug": "raw_bielefeld",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1",
+        "color": "#2974c6"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2",
+        "color": "#248345"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3",
+        "color": "#f6cb00"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4",
+        "color": "#e63037"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Bielefeld/Bielefeld.osm.pbf",
+    "osmMatch": "moBiel|Stadtbahn Bielefeld"
+  },
+  "buenos-aires": {
+    "name": "Buenos Aires",
+    "mode": "light-rail",
+    "slug": "raw_buenos-aires",
+    "lines": {
+      "p": {
+        "ref": [
+          "P"
+        ],
+        "label": "Premetro"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/BuenosAires/BuenosAires.osm.pbf",
+    "osmMatch": "Premetro"
+  },
+  "cologne": {
+    "name": "Cologne",
+    "mode": "light-rail",
+    "slug": "raw_cologne",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4"
+      },
+      "5": {
+        "ref": [
+          "5"
+        ],
+        "label": "Line 5"
+      },
+      "7": {
+        "ref": [
+          "7"
+        ],
+        "label": "Line 7"
+      },
+      "9": {
+        "ref": [
+          "9"
+        ],
+        "label": "Line 9"
+      },
+      "12": {
+        "ref": [
+          "12"
+        ],
+        "label": "Line 12"
+      },
+      "13": {
+        "ref": [
+          "13"
+        ],
+        "label": "Line 13"
+      },
+      "15": {
+        "ref": [
+          "15"
+        ],
+        "label": "Line 15"
+      },
+      "16": {
+        "ref": [
+          "16"
+        ],
+        "label": "Line 16"
+      },
+      "17": {
+        "ref": [
+          "17"
+        ],
+        "label": "Line 17"
+      },
+      "18": {
+        "ref": [
+          "18"
+        ],
+        "label": "Line 18"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Koeln/Koeln.osm.pbf",
+    "osmMatch": "Kölner Verkehrs-Betriebe|^KVB |Stadtbahn Köln|KVB"
+  },
+  "dortmund": {
+    "name": "Dortmund",
+    "mode": "light-rail",
+    "slug": "raw_dortmund",
+    "lines": {
+      "u41": {
+        "ref": [
+          "U41"
+        ],
+        "label": "Line U41"
+      },
+      "u42": {
+        "ref": [
+          "U42"
+        ],
+        "label": "Line U42"
+      },
+      "u43": {
+        "ref": [
+          "U43"
+        ],
+        "label": "Line U43"
+      },
+      "u44": {
+        "ref": [
+          "U44"
+        ],
+        "label": "Line U44"
+      },
+      "u45": {
+        "ref": [
+          "U45"
+        ],
+        "label": "Line U45"
+      },
+      "u46": {
+        "ref": [
+          "U46"
+        ],
+        "label": "Line U46"
+      },
+      "u47": {
+        "ref": [
+          "U47"
+        ],
+        "label": "Line U47"
+      },
+      "u49": {
+        "ref": [
+          "U49"
+        ],
+        "label": "Line U49"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Dortmund/Dortmund.osm.pbf",
+    "osmMatch": "DSW21|Dortmunder Stadtwerke|Stadtbahn Dortmund"
+  },
+  "dusseldorf": {
+    "name": "Düsseldorf",
+    "mode": "light-rail",
+    "slug": "raw_dusseldorf",
+    "lines": {
+      "u70": {
+        "ref": [
+          "U70"
+        ],
+        "label": "Line U70"
+      },
+      "u71": {
+        "ref": [
+          "U71"
+        ],
+        "label": "Line U71"
+      },
+      "u72": {
+        "ref": [
+          "U72"
+        ],
+        "label": "Line U72"
+      },
+      "u73": {
+        "ref": [
+          "U73"
+        ],
+        "label": "Line U73"
+      },
+      "u75": {
+        "ref": [
+          "U75"
+        ],
+        "label": "Line U75"
+      },
+      "u76": {
+        "ref": [
+          "U76"
+        ],
+        "label": "Line U76"
+      },
+      "u77": {
+        "ref": [
+          "U77"
+        ],
+        "label": "Line U77"
+      },
+      "u78": {
+        "ref": [
+          "U78"
+        ],
+        "label": "Line U78"
+      },
+      "u79": {
+        "ref": [
+          "U79"
+        ],
+        "label": "Line U79"
+      },
+      "u80": {
+        "ref": [
+          "U80"
+        ],
+        "label": "Line U80"
+      },
+      "u81": {
+        "ref": [
+          "U81"
+        ],
+        "label": "Line U81"
+      },
+      "u83": {
+        "ref": [
+          "U83"
+        ],
+        "label": "Line U83"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Duesseldorf/Duesseldorf.osm.pbf",
+    "osmMatch": "Rheinbahn|Stadtbahn Düsseldorf"
+  },
+  "hannover": {
+    "name": "Hannover",
+    "mode": "light-rail",
+    "slug": "raw_hannover",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4"
+      },
+      "5": {
+        "ref": [
+          "5"
+        ],
+        "label": "Line 5"
+      },
+      "6": {
+        "ref": [
+          "6"
+        ],
+        "label": "Line 6"
+      },
+      "7": {
+        "ref": [
+          "7"
+        ],
+        "label": "Line 7"
+      },
+      "8": {
+        "ref": [
+          "8"
+        ],
+        "label": "Line 8"
+      },
+      "9": {
+        "ref": [
+          "9"
+        ],
+        "label": "Line 9"
+      },
+      "10": {
+        "ref": [
+          "10"
+        ],
+        "label": "Line 10"
+      },
+      "11": {
+        "ref": [
+          "11"
+        ],
+        "label": "Line 11"
+      },
+      "12": {
+        "ref": [
+          "12"
+        ],
+        "label": "Line 12"
+      },
+      "13": {
+        "ref": [
+          "13"
+        ],
+        "label": "Line 13"
+      },
+      "17": {
+        "ref": [
+          "17"
+        ],
+        "label": "Line 17"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Hannover/Hannover.osm.pbf",
+    "osmMatch": "ÜSTRA|Stadtbahn Hannover"
+  },
+  "karlsruhe": {
+    "name": "Karlsruhe",
+    "mode": "light-rail",
+    "slug": "raw_karlsruhe",
+    "lines": {
+      "s1": {
+        "ref": [
+          "S1"
+        ],
+        "label": "Line S1"
+      },
+      "s11": {
+        "ref": [
+          "S11"
+        ],
+        "label": "Line S11"
+      },
+      "s12": {
+        "ref": [
+          "S12"
+        ],
+        "label": "Line S12"
+      },
+      "s2": {
+        "ref": [
+          "S2"
+        ],
+        "label": "Line S2"
+      },
+      "s4": {
+        "ref": [
+          "S4"
+        ],
+        "label": "Line S4"
+      },
+      "s5": {
+        "ref": [
+          "S5"
+        ],
+        "label": "Line S5"
+      },
+      "s51": {
+        "ref": [
+          "S51"
+        ],
+        "label": "Line S51"
+      },
+      "s52": {
+        "ref": [
+          "S52"
+        ],
+        "label": "Line S52"
+      },
+      "s6": {
+        "ref": [
+          "S6"
+        ],
+        "label": "Line S6",
+        "color": "#27c9f5",
+        "name": "Pforzheim|Wildbad"
+      },
+      "s7": {
+        "ref": [
+          "S7"
+        ],
+        "label": "Line S7"
+      },
+      "s71": {
+        "ref": [
+          "S71"
+        ],
+        "label": "Line S71"
+      },
+      "s8": {
+        "ref": [
+          "S8"
+        ],
+        "label": "Line S8"
+      },
+      "s81": {
+        "ref": [
+          "S81"
+        ],
+        "label": "Line S81"
+      },
+      "s31": {
+        "ref": [
+          "S31"
+        ],
+        "label": "Line S31"
+      },
+      "s32": {
+        "ref": [
+          "S32"
+        ],
+        "label": "Line S32"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Karlsruhe/Karlsruhe.osm.pbf",
+    "osmMatch": "AVG|Albtal.Verkehrs|Karlsruher Verkehrsverbund|Verkehrsbetriebe Karlsruhe"
+  },
+  "san-francisco": {
+    "name": "San Francisco",
+    "mode": "light-rail",
+    "slug": "raw_san-francisco",
+    "lines": {
+      "j": {
+        "ref": [
+          "J"
+        ],
+        "label": "Line J"
+      },
+      "k": {
+        "ref": [
+          "K"
+        ],
+        "label": "Line K"
+      },
+      "l": {
+        "ref": [
+          "L"
+        ],
+        "label": "Line L"
+      },
+      "m": {
+        "ref": [
+          "M"
+        ],
+        "label": "Line M"
+      },
+      "n": {
+        "ref": [
+          "N"
+        ],
+        "label": "Line N"
+      },
+      "s": {
+        "ref": [
+          "S"
+        ],
+        "label": "Line S"
+      },
+      "t": {
+        "ref": [
+          "T"
+        ],
+        "label": "Line T"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/SanFrancisco/SanFrancisco.osm.pbf",
+    "osmMatch": "Muni|SFMTA"
+  },
+  "philadelphia": {
+    "name": "Philadelphia",
+    "mode": "light-rail",
+    "slug": "raw_philadelphia",
+    "lines": {
+      "t1": {
+        "ref": [
+          "T1"
+        ],
+        "label": "T1",
+        "color": "#6ea516"
+      },
+      "t2": {
+        "ref": [
+          "T2"
+        ],
+        "label": "T2",
+        "color": "#6ea516"
+      },
+      "t3": {
+        "ref": [
+          "T3"
+        ],
+        "label": "T3",
+        "color": "#6ea516"
+      },
+      "t4": {
+        "ref": [
+          "T4"
+        ],
+        "label": "T4",
+        "color": "#6ea516"
+      },
+      "t5": {
+        "ref": [
+          "T5"
+        ],
+        "label": "T5",
+        "color": "#6ea516"
+      },
+      "d1": {
+        "ref": [
+          "D1"
+        ],
+        "label": "D1",
+        "color": "#dc2e6b"
+      },
+      "d2": {
+        "ref": [
+          "D2"
+        ],
+        "label": "D2",
+        "color": "#dc2e6b"
+      },
+      "m": {
+        "ref": [
+          "M"
+        ],
+        "label": "M",
+        "color": "#5f249f"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Philadelphia/Philadelphia.osm.pbf",
+    "osmMatch": "SEPTA"
+  },
+  "manchester": {
+    "name": "Manchester",
+    "mode": "light-rail",
+    "slug": "raw_manchester",
+    "lines": {
+      "ashton-eccles": {
+        "ref": [
+          "Ashton-under-Lyne – Eccles"
+        ],
+        "label": "Ashton–Eccles"
+      },
+      "altrincham-bury": {
+        "ref": [
+          "Altrincham – Bury"
+        ],
+        "label": "Altrincham–Bury"
+      },
+      "piccadilly-altrincham": {
+        "ref": [
+          "Piccadilly - Altrincham"
+        ],
+        "label": "Piccadilly–Altrincham"
+      },
+      "airport-victoria": {
+        "ref": [
+          "Manchester Airport - Manchester Victoria"
+        ],
+        "label": "Airport–Victoria"
+      },
+      "shaw-east-didsbury": {
+        "ref": [
+          "Shaw and Crompton - East Didsbury"
+        ],
+        "label": "Shaw–East Didsbury"
+      },
+      "ashton-mediacity": {
+        "ref": [
+          "Ashton-under-Lyne – MediaCityUK"
+        ],
+        "label": "Ashton–MediaCityUK"
+      },
+      "rochdale-east-didsbury": {
+        "ref": [
+          "Rochdale Town Centre - East Didsbury",
+          "Rochdale - East Didsbury"
+        ],
+        "label": "Rochdale–East Didsbury"
+      },
+      "bury-piccadilly": {
+        "ref": [
+          "Bury - Manchester Piccadilly"
+        ],
+        "label": "Bury–Piccadilly"
+      },
+      "trafford-centre": {
+        "ref": [
+          "The Trafford Centre – Cornbrook"
+        ],
+        "label": "Trafford Centre–Cornbrook"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Manchester/Manchester.osm.pbf",
+    "osmMatch": "Metrolink"
+  },
+  "jersey-city": {
+    "name": "Jersey City",
+    "mode": "light-rail",
+    "slug": "raw_jersey-city",
+    "lines": {
+      "8th-street": {
+        "ref": [
+          "HBLR"
+        ],
+        "label": "8th Street–Hoboken",
+        "color": "#00aeef",
+        "name": "8th Street"
+      },
+      "west-side": {
+        "ref": [
+          "HBLR"
+        ],
+        "label": "West Side Avenue–Tonnelle",
+        "color": "#fbb03f",
+        "name": "West Side Avenue"
+      },
+      "hoboken-tonnelle": {
+        "ref": [
+          "HBLR"
+        ],
+        "label": "Hoboken–Tonnelle",
+        "color": "#008c4e",
+        "name": "Hoboken Terminal.*Tonnelle Avenue|Tonnelle Avenue.*Hoboken Terminal"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/NewYork/NewYork.osm.pbf",
+    "osmMatch": "Hudson.Bergen|HBLR"
+  },
+  "sheffield": {
+    "name": "Sheffield",
+    "mode": "light-rail",
+    "slug": "raw_sheffield",
+    "lines": {
+      "yellow": {
+        "ref": [
+          "YELL"
+        ],
+        "label": "Yellow Line"
+      },
+      "blue": {
+        "ref": [
+          "BLUE"
+        ],
+        "label": "Blue Line"
+      },
+      "purple": {
+        "ref": [
+          "PURP"
+        ],
+        "label": "Purple Line"
+      },
+      "tram-train": {
+        "ref": [
+          "TT"
+        ],
+        "label": "Tram–Train",
+        "color": "#a4adb3"
+      }
+    },
+    "sourceUrl": "https://download.bbbike.org/osm/bbbike/Sheffield/Sheffield.osm.pbf",
+    "osmMatch": "Supertram"
+  },
+  "saint-louis": {
+    "name": "Saint Louis",
+    "mode": "light-rail",
+    "slug": "raw_saint-louis",
+    "lines": {
+      "blue": {
+        "ref": [
+          "MLB"
+        ],
+        "label": "Blue Line"
+      },
+      "red": {
+        "ref": [
+          "MLR"
+        ],
+        "label": "Red Line"
+      }
+    },
+    "sourceUrl": "https://metrostlouis.org/Transit/google_transit.zip",
+    "sourceType": "gtfs"
+  }
+}
