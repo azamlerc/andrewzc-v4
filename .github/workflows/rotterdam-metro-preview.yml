@@ -1,0 +1,22 @@
+name: Rotterdam metro preview
+on:
+  push:
+    branches: [rotterdam-metro-pilot]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate Rotterdam track routes
+        run: node migrations/import-metro-routes.mjs rotterdam
+      - name: Emit verified route data
+        run: |
+          python3 -c 'import base64; from pathlib import Path; s=base64.b64encode(Path("output/metro-routes/rotterdam-routes.json").read_bytes()).decode(); print("\n".join("METRO_DATA " + s[i:i+2000] for i in range(0,len(s),2000)))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rotterdam-metro-preview
+          path: output/metro-routes/*
