@@ -1,0 +1,70 @@
+name: Europe and Americas metro source audit
+on:
+  push:
+    branches: [europe-americas-metro-routes]
+    paths: ['.github/workflows/europe-americas-metro-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Audit routes and geographic coverage
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, html, json, pathlib, re, subprocess, unicodedata, urllib.parse
+          base = "https://cdn.organicmaps.app/subway/"
+          target = pathlib.Path("output/metro-audit")
+          target.mkdir(parents=True, exist_ok=True)
+          systems = json.loads("[{\"key\":\"moscow\",\"name\":\"Moscow\",\"country\":\"RU\"},{\"key\":\"istanbul\",\"name\":\"Istanbul\",\"country\":\"TR\"},{\"key\":\"santiago\",\"name\":\"Santiago\",\"country\":\"CL\"},{\"key\":\"sao-paulo\",\"name\":\"São Paulo\",\"country\":\"BR\"},{\"key\":\"munich\",\"name\":\"Munich\",\"country\":\"DE\"},{\"key\":\"buenos-aires\",\"name\":\"Buenos Aires\",\"country\":\"AR\"},{\"key\":\"rome\",\"name\":\"Rome\",\"country\":\"IT\"},{\"key\":\"saint-petersburg\",\"name\":\"Saint Petersburg\",\"country\":\"RU\"},{\"key\":\"toronto\",\"name\":\"Toronto\",\"country\":\"CA\"},{\"key\":\"athens\",\"name\":\"Athens\",\"country\":\"GR\"},{\"key\":\"lille\",\"name\":\"Lille\",\"country\":\"FR\"},{\"key\":\"bucharest\",\"name\":\"Bucharest\",\"country\":\"RO\"},{\"key\":\"vancouver\",\"name\":\"Vancouver\",\"country\":\"CA\"},{\"key\":\"kyiv\",\"name\":\"Kyiv\",\"country\":\"UA\"},{\"key\":\"sofia\",\"name\":\"Sofia\",\"country\":\"BG\"},{\"key\":\"caracas\",\"name\":\"Caracas\",\"country\":\"VE\"},{\"key\":\"nuremberg\",\"name\":\"Nuremberg\",\"country\":\"DE\"},{\"key\":\"copenhagen\",\"name\":\"Copenhagen\",\"country\":\"DK\"},{\"key\":\"rio-de-janeiro\",\"name\":\"Rio de Janeiro\",\"country\":\"BR\"},{\"key\":\"amsterdam\",\"name\":\"Amsterdam\",\"country\":\"NL\"},{\"key\":\"atlanta\",\"name\":\"Atlanta\",\"country\":\"US\"},{\"key\":\"monterrey\",\"name\":\"Monterrey\",\"country\":\"MX\"},{\"key\":\"toulouse\",\"name\":\"Toulouse\",\"country\":\"FR\"},{\"key\":\"minsk\",\"name\":\"Minsk\",\"country\":\"BY\"},{\"key\":\"panama-city\",\"name\":\"Panama City\",\"country\":\"PA\"},{\"key\":\"lima\",\"name\":\"Lima\",\"country\":\"PE\"},{\"key\":\"helsinki\",\"name\":\"Helsinki\",\"country\":\"FI\"},{\"key\":\"kharkiv\",\"name\":\"Kharkiv\",\"country\":\"UA\"},{\"key\":\"marseille\",\"name\":\"Marseille\",\"country\":\"FR\"},{\"key\":\"turin\",\"name\":\"Turin\",\"country\":\"IT\"},{\"key\":\"salvador\",\"name\":\"Salvador\",\"country\":\"BR\"},{\"key\":\"belo-horizonte\",\"name\":\"Belo Horizonte\",\"country\":\"BR\"},{\"key\":\"los-angeles\",\"name\":\"Los Angeles\",\"country\":\"US\"},{\"key\":\"cleveland\",\"name\":\"Cleveland\",\"country\":\"US\"},{\"key\":\"thessaloniki\",\"name\":\"Thessaloniki\",\"country\":\"GR\"},{\"key\":\"brescia\",\"name\":\"Brescia\",\"country\":\"IT\"},{\"key\":\"san-juan\",\"name\":\"San Juan\",\"country\":\"US\"},{\"key\":\"glasgow\",\"name\":\"Glasgow\",\"country\":\"GB-SCT\"},{\"key\":\"nizhny-novgorod\",\"name\":\"Nizhny Novgorod\",\"country\":\"RU\"},{\"key\":\"quito\",\"name\":\"Quito\",\"country\":\"EC\"},{\"key\":\"lausanne\",\"name\":\"Lausanne\",\"country\":\"CH\"},{\"key\":\"catania\",\"name\":\"Catania\",\"country\":\"IT\"},{\"key\":\"kazan\",\"name\":\"Kazan\",\"country\":\"RU\"},{\"key\":\"samara\",\"name\":\"Samara\",\"country\":\"RU\"},{\"key\":\"genoa\",\"name\":\"Genoa\",\"country\":\"IT\"},{\"key\":\"dnipro\",\"name\":\"Dnipro\",\"country\":\"UA\"}]")
+          country_pages = dict(AR="argentina",BY="belarus",BR="brazil",BG="bulgaria",CA="canada",CL="chile",DK="denmark",EC="ecuador",FI="finland",FR="france",DE="germany",GR="greece",IT="italy",MX="mexico",NL="netherlands",PA="panama",PE="peru",RO="romania",RU="russia",CH="switzerland",TR="turkey",UA="ukraine",US="usa",VE="venezuela")
+          country_pages["GB-SCT"] = "uk"
+          def download(name):
+              file = target / name
+              if not file.exists():
+                  p = subprocess.run(["curl","-fsS","--max-time","16",base+urllib.parse.quote(name,safe="._-"),"-o",str(file)],capture_output=True, text=True)
+                  if p.returncode:
+                      return None
+              return file.read_text()
+          def canon(s):
+              return "".join(c for c in unicodedata.normalize("NFKD",s.lower().replace("ß","ss")) if c.isascii() and c.isalnum())
+          def lookup_country(cc):
+              country=country_pages[cc]
+              text=download(country+".html") or ""
+              matches=re.finditer(r'<tr id="[^"]+">\s*<td[^>]*>\s*([^<]+?)\s*<a[^>]+>Y</a>\s*<a href="([^"]+)\.geojson"[^>]+>J</a>.*?</tr>',text,re.S)
+              return cc,[dict(name=html.unescape(m[1].strip()),slug=html.unescape(m[2]),sub=re.findall(r"sub: (\d+ / \d+)",m[0]),lr=re.findall(r"lr: (\d+ / \d+)",m[0])) for m in matches]
+          overrides={"moscow":["moscow"],"saint-petersburg":["saint_petersburg","st_petersburg"],"sao-paulo":["so_paulo","sao_paulo"],"nuremberg":["nuremberg","nrnberg"],"kyiv":["kyiv","kiev"],"panama-city":["panama_city","panama"],"san-juan":["san_juan","san_juan,_puerto_rico"],"los-angeles":["los_angeles"],"lausanne":["lausanne"]}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              country_cities=dict(pool.map(lookup_country,country_pages))
+              (target/"country-cities.json").write_text(json.dumps(country_cities,ensure_ascii=False))
+              def retrieve(e):
+                  guesses=[e["name"],e["key"]]+overrides.get(e["key"],[])
+                  source=next((x for x in country_cities[e["country"]] if canon(x["name"]) in set(map(canon,guesses)) or canon(x["slug"]) in set(map(canon,guesses))),None)
+                  if not source:
+                      return e["key"],{"missing":True,"countryEntries":[[x["name"],x["slug"]] for x in country_cities[e["country"]]]}
+                  body=download(source["slug"]+".geojson")
+                  if not body:
+                      return e["key"],{"source":source,"error":"GeoJSON unavailable"}
+                  feat=json.loads(body)["features"]
+                  refs={}
+                  for f in feat:
+                      p=f.get("properties",{})
+                      if f.get("geometry",{}).get("type") not in ("LineString","MultiLineString"):
+                          continue
+                      group=refs.setdefault(str(p.get("ref","")),{"colors":set(),"names":[]})
+                      group["colors"].add(p.get("stroke",p.get("colour","")))
+                      group["names"].append(p.get("name",""))
+                  for g in refs.values():
+                      g["colors"]=sorted(g["colors"])
+                  return e["key"],{"source":source,"refs":refs}
+              report=dict(pool.map(retrieve,systems))
+          (target/"source-report.json").write_text(json.dumps(report,ensure_ascii=False))
+          for key, value in report.items():
+              record = (key, value.get("source"),[(ref,g["colors"],len(g["names"]),g["names"][0]) for ref,g in value.get("refs",{}).items()]) if "refs" in value else (key,value)
+              print("SOURCE_REPORT " + json.dumps(record,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metro-source-audit
+          path: output/metro-audit/source-report.json
