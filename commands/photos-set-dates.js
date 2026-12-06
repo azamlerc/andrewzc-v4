@@ -10,6 +10,7 @@
 
 import { MongoClient } from "mongodb";
 import { pointLatLon } from "../../andrewzc-api/location.js";
+import { earliestNearbyPipeline } from "../photos-cache.js";
 
 const LOCAL_URI = "mongodb://localhost:27017";
 
@@ -25,17 +26,7 @@ function photosLabel(images) {
 
 async function findEarliestPhoto(photosCol, coords, RADII) {
   for (const radius of RADII) {
-    const photo = await photosCol.findOne(
-      {
-        location: {
-          $nearSphere: {
-            $geometry: { type: "Point", coordinates: [coords.lon, coords.lat] },
-            $maxDistance: radius,
-          },
-        },
-      },
-      { sort: { date: 1 } }
-    );
+    const photo = await photosCol.aggregate(earliestNearbyPipeline(coords, radius)).next();
     if (photo) return { photo, radius };
   }
   return null;

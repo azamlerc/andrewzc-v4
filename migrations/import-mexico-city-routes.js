@@ -51,9 +51,9 @@ function buildRoutes(entities) {
     routes.push({
       key: `mexico-city-line-${line.toLowerCase()}`,
       name: `Mexico City Line ${line}`,
-      mode: "rail",
+      mode: "metro",
       trips: ["mexico-city"],
-      style: { lineType: "solid", weight: 6, color },
+      style: { weight: 6, color },
       stops: drawable.map(entity => ({ list: "stations", key: entity.key })),
       path: { kind: "straight" },
     });
@@ -73,7 +73,7 @@ try {
   const collection = db.collection("routes");
   const existing = await collection.find({ key: { $in: routes.map(route => route.key) } }).toArray();
   const pending = routes.filter(route => !existing.some(doc =>
-    doc.key === route.key && JSON.stringify(doc.stops) === JSON.stringify(route.stops) &&
+    doc.key === route.key && doc.mode === route.mode && JSON.stringify(doc.stops) === JSON.stringify(route.stops) &&
     JSON.stringify(doc.style) === JSON.stringify(route.style)));
   console.log(`${routes.length} lines; ${pending.length} to insert or refresh.`);
   if (dryRun) {
