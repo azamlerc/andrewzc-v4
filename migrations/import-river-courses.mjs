@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import "dotenv/config";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -9,25 +10,36 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     apply: { type: "boolean" },
+    plan: { type: "string" },
     river: { type: "string", multiple: true },
     tolerance: { type: "string", default: "500" },
   },
 });
 const tolerance = Number(values.tolerance);
-if (positionals.length !== 1 || !values.river?.length || !Number.isFinite(tolerance) || tolerance <= 0) {
-  throw new Error("Usage: node migrations/import-river-courses.mjs <layer.shp> --river <key:QID> [--river <key:QID> ...] [--tolerance <meters>] [--apply]");
+const usePlan = Boolean(values.plan);
+if (positionals.length !== 1 || usePlan === Boolean(values.river?.length)
+    || !values.tolerance.trim() || !Number.isFinite(tolerance) || tolerance < 0) {
+  throw new Error("Usage: node migrations/import-river-courses.mjs (<layer.shp> --river <key:QID> ... | <layers-folder> --plan <matches.json>) [--tolerance <meters>] [--apply]");
 }
 
-const selection = new Map();
-for (const value of values.river) {
+const selection = usePlan
+  ? new Map(Object.entries(JSON.parse(readFileSync(values.plan, "utf8"))))
+  : new Map();
+for (const value of values.river || []) {
   const match = /^([a-z0-9][a-z0-9-]*):(Q[1-9]\d*)$/.exec(value);
   if (!match || selection.has(match[1])) throw new Error(`Invalid or duplicate --river value: ${value}`);
   selection.set(match[1], match[2]);
 }
+if (!selection.size || [...selection.keys()].some(key => !key.trim())) {
+  throw new Error("Expected a nonempty selection of river keys");
+}
 const worker = fileURLToPath(new URL("river-courses.py", import.meta.url));
-const courses = JSON.parse(execFileSync("python3", [worker, positionals[0], String(tolerance)], {
+const workerArgs = [worker, positionals[0], String(tolerance)];
+if (usePlan) workerArgs.push("plan");
+const courses = JSON.parse(execFileSync("python3", workerArgs, {
   input: JSON.stringify(Object.fromEntries(selection)),
   encoding: "utf8",
+  maxBuffer: 16 * 1024 * 1024,
 }));
 
 if (!process.env.MONGODB_URI) throw new Error("Missing MONGODB_URI in environment");
@@ -38,13 +50,14 @@ try {
     { list: "rivers", key: { $in: [...selection.keys()] } },
     { projection: { _id: 0, key: 1, name: 1, been: 1, wikidata: 1 } },
   ).toArray();
-  const routes = [...selection].map(([key, qid]) => {
+  const routes = [...selection].map(([key, assignment]) => {
+    const qid = usePlan ? assignment.wikidata : assignment;
     const matches = entities.filter(entity => entity.key === key);
     const [entity] = matches;
     if (matches.length !== 1 || !entity.name || typeof entity.been !== "boolean") {
       throw new Error(`Expected one named river entry with a boolean been field for ${key}`);
     }
-    if (entity.wikidata && entity.wikidata !== qid) throw new Error(`Wikidata ID differs for ${key}`);
+    if (qid && entity.wikidata && entity.wikidata !== qid) throw new Error(`Wikidata ID differs for ${key}`);
     return { key: `river-${key}`, mode: "river", name: entity.name, been: entity.been,
       entity: { list: "rivers", key }, ...courses[key] };
   });
