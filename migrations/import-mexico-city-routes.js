@@ -52,8 +52,9 @@ function buildRoutes(entities) {
       key: `mexico-city-line-${line.toLowerCase()}`,
       name: `Mexico City Line ${line}`,
       mode: "metro",
+      system: "mexico-city",
       trips: ["mexico-city"],
-      style: { weight: 6, color },
+      style: { color },
       stops: drawable.map(entity => ({ list: "stations", key: entity.key })),
       path: { kind: "straight" },
     });
@@ -73,7 +74,7 @@ try {
   const collection = db.collection("routes");
   const existing = await collection.find({ key: { $in: routes.map(route => route.key) } }).toArray();
   const pending = routes.filter(route => !existing.some(doc =>
-    doc.key === route.key && doc.mode === route.mode && JSON.stringify(doc.stops) === JSON.stringify(route.stops) &&
+    doc.key === route.key && doc.mode === route.mode && doc.system === route.system && JSON.stringify(doc.stops) === JSON.stringify(route.stops) &&
     JSON.stringify(doc.style) === JSON.stringify(route.style)));
   console.log(`${routes.length} lines; ${pending.length} to insert or refresh.`);
   if (dryRun) {
@@ -84,8 +85,7 @@ try {
     for (const route of pending) {
       await collection.updateOne({ key: route.key }, { $set: route, $unset: { color: "" } }, { upsert: true });
     }
-    await db.collection("pages").updateOne({ key: "mexico-city" }, { $set: { script: "mexico-city.js" } });
-    console.log(`Wrote ${pending.length} lines and enabled mexico-city.js on the page.`);
+    console.log(`Wrote ${pending.length} Mexico City metro lines.`);
   }
 } finally {
   await client.close();
