@@ -83,13 +83,14 @@ function convertMetroExport(data, scope) {
   const longitudeScale=Math.cos(origin[1]*Math.PI/180);
   const routes=[],checks=[], matched=new Set();
   for(const [key,selector] of Object.entries(scope.lines)){
-    const lines=[], colors = new Set(), labels=new Set();
+    const lines=[], colors = new Set(), labels=new Set(), relationIds=new Set();
     for(const [i,f] of input.entries()){
       const p=f.properties||{},ref=String(p.ref||""),name=p.name||"";
       if(!(selector.ref||[]).includes(ref))continue;
       if(selector.name&&!(new RegExp(selector.name,"i").test(name)))continue;
       if(matched.has(i))throw new Error("A service is associated with two lines: "+name);
       matched.add(i); labels.add(name);
+      if (Number.isSafeInteger(p.osmRelation)) relationIds.add(p.osmRelation);
       const color=String(p.stroke||p.colour||"").toLowerCase();
       if(/^#[\da-f]{6}$/.test(color))colors.add(color);
       const parts=f.geometry.type==="LineString"?[f.geometry.coordinates]:f.geometry.coordinates;
@@ -102,25 +103,27 @@ function convertMetroExport(data, scope) {
         lines.push({coords:horizontal,points,km,name});
       }
     }
-    const color=selector.color||(colors.size===1?[...colors][0]:null);
+    const color=selector.color||scope.color||(colors.size===1?[...colors][0]:null);
     if(!lines.length||!color){checks.push({key,issue:!lines.length?"missing service":"missing or conflicting colors",colors:[...colors]});continue;}
     lines.sort((a,b)=>b.km-a.km||encodeName(a.name).localeCompare(encodeName(b.name)));
     const chosen=distinctParts(lines);
     const parts=chosen.parts.map(x=>simplify(x.coords,x.points)).filter(p=>p.length>=2);
     if(!parts.length)throw new Error("No usable track for "+key);
-    routes.push({key:scope.system+"-line-"+key,name:scope.name+" "+(selector.label||key.toUpperCase()),
-      mode:"metro",system:scope.system,style:{color},
+    const mode = scope.mode || "metro";
+    const routePrefix = mode === "metro" ? scope.system : scope.system + "-" + mode;
+    routes.push({key:routePrefix+"-line-"+key,name:scope.name+" "+(selector.label||key.toUpperCase()),
+      mode,system:scope.system,style:{color},
       geometry:{type:parts.length===1?"LineString":"MultiLineString",coordinates:parts.length===1?parts[0]:parts},
-      source:{type:"openstreetmap",export:scope.url,alternatives:[...labels],included:chosen.names,timestamp:scope.modified||null}});
+      source:{type:scope.sourceType||"openstreetmap",export:scope.url,...(relationIds.size?{relations:[...relationIds]}:{}),alternatives:[...labels],included:chosen.names,timestamp:scope.modified||null}});
     checks.push({key,color,variants:lines.length,parts:parts.length,chosen:chosen.names});
   }
   return {routes,checks,unmatched:input.filter((_,i)=>!matched.has(i)).map(f=>[f.properties?.ref,f.properties?.name])};
 }
 
-const scopes=JSON.parse(await readFile(new URL("completed-metro-scopes.json",import.meta.url),"utf8"));
+const scopes=JSON.parse(await readFile(new URL(process.env.RAIL_SCOPE_FILE || "completed-metro-scopes.json",import.meta.url),"utf8"));
 const systems=process.argv.slice(2);
 if(!systems.length) throw Error("Usage: node migrations/normalize-metro-exports.mjs <system> [<system> ...]");
-const folder="output/metro-exports";
+const folder=process.env.RAIL_OUTPUT_DIR || "output/metro-exports";
 await mkdir(folder,{recursive:true});
 for(const system of systems){
   try{
@@ -129,7 +132,12 @@ for(const system of systems){
     const mirrors=["https://cdn.organicmaps.app/subway/","https://maps.mail.ru/osm/tools/subways/latest/"];
     const slugs=system==="washington"?[scope.slug,"washington_d_c","washington,_d.c."]:[scope.slug];
     let input,url,modified,last;
-    for(const slug of slugs){
+    if (process.env.RAIL_SOURCE_DIR) {
+      input = JSON.parse(await readFile(join(process.env.RAIL_SOURCE_DIR, scope.slug + ".geojson"), "utf8"));
+      url = scope.sourceUrl || mirrors[0] + encodeURIComponent(scope.slug) + ".geojson";
+      modified = input.sourceTimestamp || scope.sourceTimestamp || null;
+    }
+    for(const slug of input ? [] : slugs){
       for(const mirror of mirrors){
         try {
           url=mirror+encodeURIComponent(slug)+".geojson";
