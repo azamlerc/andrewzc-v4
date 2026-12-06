@@ -15,6 +15,7 @@ import { MongoClient } from "mongodb";
 import { execSync } from "child_process";
 import * as readline from "readline";
 import { pointLatLon } from "../../andrewzc-api/location.js";
+import { earliestNearbyPipeline, PHOTO_ELIGIBILITY } from "../photos-cache.js";
 
 const LOCAL_URI   = "mongodb://localhost:27017";
 
@@ -29,20 +30,11 @@ async function findNearbyPhotos(photosCol, coords, maxRadius) {
   // Return count and earliest photo within maxRadius
   const RADII = buildRadii(maxRadius);
   for (const radius of RADII) {
-    const photo = await photosCol.findOne(
-      {
-        location: {
-          $nearSphere: {
-            $geometry: { type: "Point", coordinates: [coords.lon, coords.lat] },
-            $maxDistance: radius,
-          },
-        },
-      },
-      { sort: { date: 1 } }
-    );
+    const photo = await photosCol.aggregate(earliestNearbyPipeline(coords, radius)).next();
     if (photo) {
       // Count all photos within this radius
       const count = await photosCol.countDocuments({
+        ...PHOTO_ELIGIBILITY,
         location: {
           $geoWithin: {
             $centerSphere: [[coords.lon, coords.lat], radius / 6378137],
@@ -120,7 +112,7 @@ export async function run([list, ...rest], _opts) {
       const coords = pointLatLon(entity.location);
       if (!coords) continue;
 
-      const result = await findNearbyPhotos(photosCol, coords, 200);
+      const result = await findNearbyPhotos(photosCol, coords, maxRadius);
       if (!result) continue; // no nearby photos, move on silently
 
       const { photo, radius, count } = result;

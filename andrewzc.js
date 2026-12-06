@@ -53,10 +53,25 @@ const COMMANDS = {
   "image upload":         { args: "<list> <key> <file...>", desc: "Upload one or more images via API presigned URLs" },
 
   // ── Photos ───────────────────────────────────────────────────────────────────
+  "photos export":        { args: "[--full | --since YYYY-MM-DD] [--reconcile] [--dryrun]", desc: "Refresh local Photos metadata cache by UUID (no media export)" },
   "photos set-dates":     { args: "<list> [--key <key>] [--radius <m>] [--dryrun]", desc: "Set dateVisited from nearby photos in local Photos library" },
   "photos suggest":       { args: "<list> [--start <key>] [--radius <m>]",           desc: "Interactively suggest nearby photos for entities with no images" },
   "photos import-album":  { args: "<list> [album-json] [--radius <m>] [--originals <dir>] [--resume]", desc: "Interactively create entities from a Photos album export" },
+  "photos shoebox-tags":  { args: "--db <Photos.sbox> --folder <dir> --years <2008|2008-2010|early> [--jobs N] [--dryrun]", desc: "Write Shoebox categories and 4Star/5Star ratings into photo files as keywords" },
   "photos export-album":  { args: "<AlbumName> <list> [--force]",                     desc: "Export an album via osxphotos: JSON metadata + full-res originals" },
+
+  // ── Timeline ────────────────────────────────────────────
+  "timeline batch":       { args: "(--places <json> | --atlas-places) [--from YYYY-MM-DD] [--to YYYY-MM-DD]", desc: "Propose compact batches from local source caches; writes review files only" },
+  "timeline draft":       { args: "(--atlas | --input <full-batch-dir>) --base <place-key> [--from YYYY-MM-DD] [--to YYYY-MM-DD]", desc: "Draft stays from authoritative Atlas or an offline snapshot; writes local review files" },
+  "timeline atlas-import": { args: "--input <full-batch-dir> [--drafts <draft-dir>] [--decisions <json>] [--apply]", desc: "Bootstrap Atlas as the authoritative timeline; preview unless --apply" },
+  "timeline cleanup":     { args: "[--policy <json>] [--business-evidence <json>] [--apply]", desc: "Clean Atlas noise and build hierarchical home/trip spans; preview unless --apply" },
+  "timeline areas":       { args: "[--apply]", desc: "Add a center + 90% radius from local Photos GPS to existing Atlas spans; preview unless --apply" },
+  "timeline dates":       { args: "<page> [--mode place|visit] [--day first|busiest] [--trust-spot] [--answers <json>] [--radius <m>] [--apply]", desc: "Propose dateVisited for visited entities on a page from timeline visits and nearby photos; preview unless --apply" },
+
+  // ── Station counts ─────────────────────────────────────────────────────────────
+  "counts check":         { args: "<metros|light-rail|trams> [--out <dir>]", desc: "Compare sizes with each system's Wikipedia infobox; writes a review table and draft JSON" },
+  "counts osm":           { args: "<list> <scopes.json> [--report <file.md>] [--apply]", desc: "Count stops per name from OpenStreetMap tram routes and stops; preview unless --apply" },
+  "counts update":        { args: "<list> <counts.json> [--report <file.md>] [--apply]", desc: "Apply researched station counts to size; refuses unexplained decreases; preview unless --apply" },
 
   // ── Backup ───────────────────────────────────────────────────────────────────
   "backup":               { args: "[--out <dir>]",          desc: "Dump all collections to JSON (strips wikiEmbedding)" },

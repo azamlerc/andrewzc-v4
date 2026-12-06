@@ -12,7 +12,7 @@
 // Each file is newline-delimited JSON (one document per line),
 // readable by mongoimport --mode=upsert.
 
-import { MongoClient } from "mongodb";
+import { MongoClient, BSON } from "mongodb";
 import { mkdir, writeFile } from "fs/promises";
 import { homedir } from "os";
 import { join } from "path";
@@ -27,6 +27,11 @@ const COLLECTIONS = [
   { name: "activities" },
   { name: "accounts",   strip: { passwordHash: 0 } },  // never back up credentials
   { name: "sessions",   skip: true },                   // ephemeral, not worth backing up
+  // Timeline decisions are authoritative; preserve native dates for restore.
+  { name: "batches", canonicalBson: true },
+  { name: "spans", canonicalBson: true },
+  { name: "journeys", canonicalBson: true },
+  { name: "timeline", canonicalBson: true },
 ];
 
 export async function run(args, _opts) {
@@ -45,7 +50,7 @@ export async function run(args, _opts) {
   try {
     const db = client.db(MONGODB_DB);
 
-    for (const { name, strip = {}, skip = false } of COLLECTIONS) {
+    for (const { name, strip = {}, skip = false, canonicalBson = false } of COLLECTIONS) {
       if (skip) {
         console.log(`  ⏭  ${name} — skipped`);
         continue;
@@ -56,7 +61,7 @@ export async function run(args, _opts) {
         .find({}, Object.keys(projection).length ? { projection } : {})
         .toArray();
 
-      const ndjson = docs.map(d => JSON.stringify(d)).join("\n") + "\n";
+      const ndjson = docs.map(d => canonicalBson ? BSON.EJSON.stringify(d, { relaxed: false }) : JSON.stringify(d)).join("\n") + "\n";
       const outPath = join(outDir, `${name}.json`);
       await writeFile(outPath, ndjson, "utf8");
 

@@ -183,6 +183,99 @@ ANDREWZC_ADMIN_PASSWORD=...
 
 ### Photos
 
+Refresh the local Apple Photos metadata cache from Terminal (osxphotos 0.77+
+and Terminal’s Photos library access are required):
+
+```bash
+node andrewzc.js photos export --full
+node andrewzc.js photos export --since 2026-05-01
+node andrewzc.js photos export --full --reconcile
+node andrewzc.js photos export --since 2026-11-01 --dryrun
+```
+
+Run `--full` first to enrich existing records and include photos without
+coordinates. The default without `--full` or `--since` is also a full refresh.
+`--since` is an inclusive **capture-date** window, not an import/edit watermark:
+use periodic full refreshes to pick up older imports and corrections.
+
+This command reads a UUID/year inventory, queries metadata by capture year,
+then upserts local `photos.photos` by stable `uuid`, protected by a unique index.
+It preserves legacy fields and adds actual BSON `takenAt`, original filename,
+dimensions, import/edit dates, camera information, and named-place/source data.
+Existing duplicate/missing UUIDs stop the import rather than being merged silently.
+Missing coordinates clear stale cached `location`; valid coordinates include
+Wi-Fi/location-services estimates, not just satellite GPS. Named places and
+dated photos without coordinates are retained. No original media is exported.
+
+Screenshots, screen recordings, explicitly browser-sourced downloads and trashed
+items have `timelineEligible: false`. Missing coordinates/camera metadata alone
+do not exclude a photo. Camera-less PNG/WEBP files get review flags, since their
+extension alone does not establish that they were downloaded. The existing
+`photos set-dates` and `photos suggest` queries respect exclusion/missing flags
+and order chronologically, including older records not yet enriched.
+
+Dates before Andrew’s birth year (1978) or after the refresh’s current year are
+also excluded, with original dates retained. To apply these date rules to an
+already-exported local cache without reading Photos again:
+
+```bash
+node migrations/exclude-implausible-photo-dates.js --dryrun
+node migrations/exclude-implausible-photo-dates.js
+```
+
+The migration adds exclusion flags only, preserves other reasons, saves affected
+records as EJSON before updating, and is safe to rerun. It does not delete photos
+or attempt to correct dates.
+
+Each write run saves a BSON-preserving cache snapshot and compact year files under
+`output/photos-export/<run>/`, with a `run.json` summary; local `photos.runs`
+records completion/failure. Final inventory reconciliation must succeed before a
+run is complete. Interrupted runs may have applied earlier chunks; rerun safely.
+`--dryrun` reads and validates metadata and writes preview files, but does not
+change MongoDB records/indexes. `--library "<path>"` selects a Photos library and
+`--out "<directory>"` changes the output root. Mixing libraries in one cache is rejected.
+
+`--reconcile` is full-run-only and optionally marks cached UUIDs absent from the
+verified complete inventory as `sourceMissing: true`; it never deletes records.
+Recent/failed runs never mark absent records missing. Reappearing UUIDs clear the
+flag. A nonempty cache cannot be reconciled against an empty inventory. No Atlas
+or model calls are used: the only database connection is local MongoDB at
+`127.0.0.1:27017`. The osxphotos version check over the network is disabled.
+
+The timeline’s Shoebox extractor reads the source SQLite library read-only and
+exports all photo metadata under `output/timeline-shoebox` by default:
+
+```bash
+node migrations/import-shoebox.js
+node migrations/import-shoebox.js --write-local
+node migrations/import-shoebox.js --scope den-haag
+node --test migrations/import-shoebox.test.js
+```
+
+`--write-local` additionally upserts source records into local `photos.shoebox`
+and updates draft mapping proposals in `photos.shoeboxPlaces`, preserving
+reviewed mappings. It snapshots both prior local collections as canonical EJSON
+before writes. It never connects to Atlas or changes either photo library.
+The default source is `~/Pictures/Photos.sbox`; `--source` and `--out` override
+the source file and output directory. `--scope den-haag` includes Delft under
+Andrew’s timeline rollup and defaults to `output/timeline-den-haag`. No scope
+creates batches/spans or matches Apple Photos duplicates.
+
+`photos.ndjson` includes every source photo row with `eligible` and exclusion
+reasons. `summary.json` contains counts, observed days, yearly coverage and
+observation gaps; `issues.json` lists ineligible candidates for review;
+`places.json` contains mapping proposals; `categories.json` contains only the
+safe category identity/name/parent/alias fields; `manifest.json` records
+source/rule metadata. `eligible` means usable date and non-conflicting geographic
+evidence; `batchReady` also requires a resolved working place. Most source places
+still need town/region/country matching. Original geographic paths are preserved,
+including reverse aliases. Den Haag buildings and Delft roll up to `places/hague`;
+other towns are not guessed. Conflicts/missing tags remain available for review,
+and other-photographer photos are ineligible. Creation times order category dates
+only under the documented Amsterdam convention. No media, passwords or complete
+source table dumps are exported. All processing uses local files and local
+MongoDB; there are no model calls or external network requests in this extractor.
+
 ```bash
 node andrewzc.js photos export-album <AlbumName> <list> [--force] [--no-import] [import-album options...]
 node andrewzc.js photos import-album <list> [album-json] [--radius <m>] [--originals <dir>] [--resume]
@@ -219,8 +312,8 @@ directly (rather than via `export-album`) to resume a session or re-process
 an export you already have.
 
 `set-dates` and `suggest` are unrelated to a specific album: they query a
-**local** MongoDB `photos.photos` collection (a separate, broader cache of
-your whole photo library, populated outside this repo) to backfill
+**local** MongoDB `photos.photos` collection (the broader cache refreshed by
+`photos export`) to backfill
 `dateVisited` or surface unlinked photos for existing entities on any list.
 See `andrewzc-context/album-import-workflow.md` for the full walkthrough.
 
@@ -229,6 +322,75 @@ Example:
 ```bash
 node andrewzc.js photos export-album Urinals urinals
 ```
+
+### Timeline first pass — local review outputs
+
+`timeline batch` was reviewed and fixed by Claude, then run on the source caches.
+It writes new local review files, never source-cache updates or Atlas
+batches/spans/journeys. Full-history and pilot outputs are documented in the
+context repository’s `timeline/STATUS.md`.
+
+Choose a canonical place snapshot or explicitly fetch one read-only:
+
+```bash
+node andrewzc.js timeline batch --places output/places.snapshot.json --from 2004-01-01 --to 2012-01-01
+node andrewzc.js timeline batch --atlas-places --from 2004-01-01 --to 2012-01-01
+node --test tests/timeline-batch.test.js
+```
+
+The snapshot is an array of `places` entities, or `{ entities, page }`, with
+`key`, `name`, `country`/`countries`, `city`, and GeoJSON `location`. Include the
+page’s notes/schema for review. `--atlas-places` explicitly reads page/entity
+metadata using the existing `MONGODB_URI`/`MONGODB_DB`; no private photo records
+are sent to Atlas. With `--places`, all reads/processing stay local. The two
+photo inputs always come from local `photos.shoebox` and `photos.photos`.
+
+The first pass resolves working geography, conservatively matches cross-source
+duplicates, and groups chronological observations into compact batches. Filename,
+same civil day, dimensions and a unique whole-hour clock offset of at most 14 hours
+with minutes/seconds agreeing within two seconds are required for automatic
+matching; weaker/ambiguous groups remain review candidates.
+Matched imports prefer usable Shoebox geography. Other-photographer exclusions
+follow a matched import, while a browser-downloaded copy does not erase a valid
+own original. Country-only evidence is retained at country level. Unlocated photos
+never split batches; their counts are reported separately. Coarse dates attach to
+compatible same-place timed evidence. Different places at exactly the same timestamp
+are reported as unordered evidence, preserving counts and avoiding invented journeys
+or duplicate batch keys. A few hundred concert photos produce one same-place batch.
+
+`--policy <json>` overrides `timeline/locations.js` defaults; `--gap-hours <n>`
+overrides the provisional 72-hour evidence-gap threshold; `--out <directory>`
+changes the output root. Initial coordinate-only matching uses a 5 km radius,
+1 km ambiguity margin and a 50 km named-place/coordinate consistency threshold.
+These are pilot settings for review, not established rules. Policy arrays replace
+their defaults. Aliases and rollups are identity/grouping configuration (including
+the reviewed Delft → Den Haag choice), separate from excursion classification.
+Reviewed source mappings use `{ id, location: { place: { list, key } } }`, or a
+coarse `{ level, country, name }`; `{ id, ignore: true }` ignores a thematic tag.
+Reviewed duplicate pairs use `{ shoebox: "shoebox:<id>", photos: "<uuid>" }`.
+
+The algorithm processes the complete stream before selecting whole batches
+overlapping `[--from, --to)`, so window boundaries never truncate batches. Output
+folders under `output/timeline-batch/` contain `batches.ndjson`, `summary.json`,
+`matches.json`, `duplicate-candidates.json`, `issues.json`, `catalog-issues.json`,
+`return-candidates.json`, policy/place snapshots and a manifest. Diagnostics and
+matching files cover the complete source stream; selected batches and return
+cues overlap the requested window. Issue IDs are bounded samples. Batches store
+no photo-ID arrays, only optional actual first/last Photos identifiers. Unresolved
+duplicate candidates can still inflate first-pass photo counts; counts do not
+measure duration or determine a stay.
+
+Return cues describe general repeated-place patterns, including multi-stop
+excursions. Their features include transition windows, observed time away,
+local-calendar spread, coarse-time flags and known straight-line distances between
+representative place points. These are observation bounds/features, not exact
+absence duration, route distance or proof of an overnight. Names are labels, not
+classification inputs. Human examples guide later general span-grouping rules;
+no destination-specific day-trip/overnight exceptions or learned classifier are
+installed by this first pass. All cues leave `interruptsStay: null` for discussion.
+
+Review entry points: `commands/timeline-batch.js`, `timeline/locations.js`,
+`timeline/evidence.js`, `timeline/batches.js`, and `tests/timeline-batch.test.js`.
 
 ## Architecture
 
@@ -273,3 +435,122 @@ import { getLocationFromUrl } from "../../andrewzc-api/wiki.js";
 `database.js` in each project is intentionally different: the API uses a persistent
 connection pool (correct for a server), while v4 opens/closes per call (correct for CLI).
 # andrewzc-v4
+
+Timeline pilot authorship review: a `--policy` JSON file can contain `reviewedExclusions`, an array of `{ "source": "shoebox", "id": "shoebox:123", "reason": "Andrew identified another photographer" }` records (`source` can also be `photos`, with its UUID). These are explicit source-record exclusions, applied after duplicate matching to both copies. Missing IDs fail the run. Keep this policy when rerunning; there are no built-in bans on destinations or people appearing in photos. This local review input does not write review decisions to Atlas.
+
+### Timeline contextual stay drafts
+
+`timeline draft` reads a **completed, unwindowed** batch output directory and
+writes new local review files. It does not access MongoDB, Photos, Atlas, a model
+or the network. Use `--from`/`--to` here to select whole contextual proposals after
+processing the full input, preserving boundary context.
+
+```sh
+node andrewzc.js timeline draft --input output/timeline-batch/<full-run> --base hague --from 2005-04-01 --to 2005-11-15
+node --test tests/timeline-batch.test.js tests/timeline-draft.test.js
+```
+
+`--base` is an existing `places` key, not an inferred home relationship. Output
+includes `stays.json`, `return-windows.json`, `movement-review.json`,
+`country-runs.json`, `review.md`, policy, summary and an input-hash manifest.
+Dates on stays are `observedFirst`/`observedLast`, **not** arrival/departure dates.
+No records are ready for automatic Atlas publication or physical-presence totals.
+
+The provisional default splits multi-day international absence proposals when
+foreign observations span at least three local calendar dates. This operational
+threshold is for review, not a universal interpretation of Andrew’s word
+“several.” Same-day domestic returns can overlap a stay; short international and
+multi-day domestic visits retain unresolved continuity. Conflicting evidence is
+flagged and never automatically discarded. Gaps longer than 14 days separate
+evidence episodes without asserting absence. Coarse observations in the same
+country do not imply departure from the base city. Country runs preserve country
+changes, including returns, and report observed date spreads rather than days spent.
+
+`--policy <json>` overrides positive numerical settings in `timeline/spans.js`.
+Distant city transitions are screened at 1,200 km/h plus a provisional 30-minute
+allowance for legs over 200 km. Place coordinates are reference points: flags
+may reflect borrowed images, stale airport locations or clock offsets as well
+as errors. Nothing is deleted or automatically re-dated. `--out` selects another
+local output root; `--dryrun` has the same local-proposals-only behavior.
+
+Existing Photos cache rows are also checked for review signals at batch time:
+messaging-app origin, Shared with You, and airport locations accompanied by
+Apple airborne labels. Batches store signal counts and endpoint signals; draft
+movement review distinguishes possible received-media conflicts from possible
+retained airport locations. These are review cues, not new exclusions. The same
+signals are saved as `reviewFlags` by future Photos exports.
+
+### Atlas timeline: authoritative working data
+
+Atlas became authoritative on 24 November 2026. The initial import includes all
+4,986 batches, 28 current stay drafts, country observation runs, return cues,
+duplicate links/candidates, chronology/location issues and agreed review decisions.
+Core collections are `batches`, `spans`, `journeys`; the supporting `timeline`
+collection holds configuration, decisions, diagnostics and import state. The
+`journeys` collection is empty because dated physical journeys have not yet been
+generated. Raw photo caches remain local.
+
+Use Atlas for ongoing analysis:
+
+```sh
+node andrewzc.js timeline draft --atlas --base hague --from 2005-04-01 --to 2005-07-02
+```
+
+This reads current Atlas batches and places, and respects reviewed stay records
+and continuity decisions. Conflicting automatic envelopes go to
+`review-conflicts.json`, not a competing active proposal. Existing source/timing
+flags remain visible even when continuity is reviewed. It writes local review
+files; it does not replace Atlas spans. Offline `--input` mode remains available
+for experiments, and is labelled as a snapshot rather than authoritative data.
+
+`timeline batch --atlas-places` now also reads the authoritative batch policy and
+live reviewed source exclusions from Atlas. Local policy files cannot remove
+those exclusions. New batch outputs are still local proposals until reconciled
+with Atlas; running a local command does not silently reset live decisions.
+
+`timeline atlas-import --input <full-run> --drafts <draft-run> ...
+--decisions <review-decisions.json>` prepares a canonical EJSON import plan;
+`--apply` publishes it. This is a **one-time bootstrap**. It writes and verifies a
+pre-import snapshot, uses a transaction and records completion after count checks.
+Repeating the same import is a no-op; a different local generation is refused once
+Atlas is authoritative. Further refresh publication needs reconciliation rather
+than another blind import. The plan hash and backup are under
+`output/timeline-atlas-import/`.
+
+Date fields use BSON Date; local-day/precision fields stay explicit. Draft stay
+bounds remain observations rather than exact arrivals/departures. Public entity
+and route collections are untouched, and no public timeline API has been added.
+`timeline/state:timeline` counts describe the initial imported records (the state
+record itself is extra); use live queries for current counts after repairs.
+
+The normal `backup` command now includes all four timeline collections with
+canonical EJSON dates, preserving future review edits for restoration.
+
+### Hierarchical timeline cleanup
+
+`timeline cleanup` reads the current Atlas timeline, previews sparse A–B–A noise
+removal and contextual home/trip hierarchy generation, and writes local review
+artifacts. `--apply` snapshots the four timeline collections and applies changes
+in a transaction after a source-hash concurrency check. Original records are
+archived, not deleted; reviewed spans are protected. An unchanged rerun is a no-op.
+
+```sh
+node andrewzc.js timeline cleanup
+node andrewzc.js timeline cleanup --apply
+node --test tests/timeline-cleanup.test.js
+```
+
+The active policy is `timeline/config:timeline.cleanupPolicy`; optional
+`--policy <json>` overrides numerical settings. Dense/sparse thresholds, evidence
+gaps and home inference are provisional and configurable. The business-purpose
+rule is a reviewed Atlas record; it covers Israel, India and Southampton in GB,
+without changing the US namesake. A one-time `--business-evidence <json>` imports
+source-named Southampton observations; later runs use the persisted evidence.
+
+Span hierarchy fields are `level`, `parentKey`, `childKeys`, `activity`,
+`tripType`, `purpose`, `modes` and review/uncertainty fields. Home relationships
+are separate from at-home contexts. Destinations/excursions sit below larger
+trips/stays; brief travel between homes can be a transition, with no vacation
+inference. Observation envelopes are not a physical presence chain, and nested
+span durations must not be added together. The admin read UI/API live in the
+site/API repositories; they are not deployed by this CLI.
