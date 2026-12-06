@@ -1,0 +1,33 @@
+name: DLR track source preview
+on:
+  push:
+    branches: [surface-rail-routes]
+    paths: ['.github/workflows/dlr-track-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch and inspect OpenStreetMap DLR geometry
+        run: |
+          curl -fsS --retry 2 --max-time 25 https://cdn.organicmaps.app/subway/london.geojson -o london.geojson
+          node <<'JS'
+          const { readFileSync, writeFileSync } = require('node:fs');
+          const { gzipSync } = require('node:zlib');
+          const london = JSON.parse(readFileSync('london.geojson', 'utf8'));
+          const features = london.features.filter(({ geometry, properties }) =>
+            ['LineString', 'MultiLineString'].includes(geometry?.type) &&
+            /\bdlr\b|docklands/i.test([properties?.name, properties?.ref].join(' ')));
+          if (features.length === 0) throw new Error('DLR track features were missing');
+          console.log('DLR_REPORT ' + JSON.stringify(features.map(({properties}) => properties)));
+          const json = JSON.stringify({ type: 'FeatureCollection', features });
+          writeFileSync('dlr.geojson', json);
+          const compressed = gzipSync(json).toString('base64');
+          for (let i=0; i<compressed.length; i+=1800) console.log('DLR_PAYLOAD '+compressed.slice(i,i+1800));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dlr-track-preview
+          path: dlr.geojson
