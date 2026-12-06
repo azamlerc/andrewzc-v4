@@ -113,11 +113,30 @@ const query = '[out:json][timeout:60];(relation["type"="route"]["route"~"' + mod
 let snapshot;
 if (values.input) snapshot = JSON.parse(await readFile(values.input, "utf8"));
 else {
-  const response = await fetch("https://overpass-api.de/api/interpreter", {
-    method:"POST", body:new URLSearchParams({data:query}), signal:AbortSignal.timeout(90000),
-  });
-  if (!response.ok) throw Error("Overpass returned HTTP " + response.status);
-  snapshot = await response.json();
+  const errors = [];
+  for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+    try {
+      const url = new URL(endpoint);
+      url.searchParams.set("data", query);
+      const response = await fetch(url, {
+        headers:{Accept:"application/json", "User-Agent":"andrewzc-v4 metro routes importer"},
+        signal:AbortSignal.timeout(45000),
+      });
+      if (!response.ok) {
+        const sample = (await response.text()).replace(/\s+/g," ").slice(0,200);
+        throw Error("HTTP " + response.status + " " + sample);
+      }
+      const payload = await response.json();
+      if (!Array.isArray(payload.elements) || payload.remark) {
+        throw Error("incomplete response: " + (payload.remark || "missing elements"));
+      }
+      snapshot = payload;
+      break;
+    } catch (error) {
+      errors.push(endpoint + " " + error.message);
+    }
+  }
+  if (!snapshot) throw Error("No Overpass snapshot received. " + errors.join(" | "));
 }
 if (!Array.isArray(snapshot.elements) || snapshot.remark) throw Error("Incomplete Overpass response: " + (snapshot.remark || "missing elements"));
 const {routes, report} = buildMetroRoutes(snapshot, scope);
