@@ -1,0 +1,134 @@
+{
+  "new-york": {
+    "name": "New York",
+    "slug": "new_york"
+  },
+  "paris": {
+    "name": "Paris",
+    "slug": "paris"
+  },
+  "london": {
+    "name": "London",
+    "slug": "london"
+  },
+  "madrid": {
+    "name": "Madrid",
+    "slug": "madrid"
+  },
+  "berlin": {
+    "name": "Berlin",
+    "slug": "berlin"
+  },
+  "chicago": {
+    "name": "Chicago",
+    "slug": "chicago"
+  },
+  "singapore": {
+    "name": "Singapore",
+    "slug": "singapore"
+  },
+  "barcelona": {
+    "name": "Barcelona",
+    "slug": "barcelona"
+  },
+  "milan": {
+    "name": "Milan",
+    "slug": "milan"
+  },
+  "oslo": {
+    "name": "Oslo",
+    "slug": "oslo"
+  },
+  "stockholm": {
+    "name": "Stockholm",
+    "slug": "stockholm"
+  },
+  "vienna": {
+    "name": "Vienna",
+    "slug": "vienna"
+  },
+  "washington": {
+    "name": "Washington",
+    "slug": "washington"
+  },
+  "hamburg": {
+    "name": "Hamburg",
+    "slug": "hamburg"
+  },
+  "bengaluru": {
+    "name": "Bengaluru",
+    "slug": "bangalore"
+  },
+  "montreal": {
+    "name": "Montréal",
+    "slug": "montreal"
+  },
+  "prague": {
+    "name": "Prague",
+    "slug": "prague"
+  },
+  "brussels": {
+    "name": "Brussels",
+    "slug": "brussels"
+  },
+  "lisbon": {
+    "name": "Lisbon",
+    "slug": "lisbon"
+  },
+  "dubai": {
+    "name": "Dubai",
+    "slug": "dubai"
+  },
+  "philadelphia": {
+    "name": "Philadelphia",
+    "slug": "philadelphia"
+  },
+  "boston": {
+    "name": "Boston",
+    "slug": "boston"
+  },
+  "budapest": {
+    "name": "Budapest",
+    "slug": "budapest"
+  },
+  "san-francisco": {
+    "name": "San Francisco",
+    "slug": "san_francisco"
+  },
+  "bilbao": {
+    "name": "Bilbao",
+    "slug": "bilbao"
+  },
+  "lyon": {
+    "name": "Lyon",
+    "slug": "lyon"
+  },
+  "warsaw": {
+    "name": "Warsaw",
+    "slug": "warsaw"
+  },
+  "santo-domingo": {
+    "name": "Santo Domingo",
+    "slug": "santo_domingo"
+  },
+  "naples": {
+    "name": "Naples",
+    "slug": "naples"
+  },
+  "rennes": {
+    "name": "Rennes",
+    "slug": "rennes"
+  },
+  "medellin": {
+    "name": "Medellín",
+    "slug": "medellin"
+  },
+  "miami": {
+    "name": "Miami",
+    "slug": "miami"
+  },
+  "baltimore": {
+    "name": "Baltimore",
+    "slug": "baltimore"
+  }
+}
