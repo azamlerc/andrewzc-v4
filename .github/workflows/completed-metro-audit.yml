@@ -1,0 +1,64 @@
+name: Completed metro network audit
+on:
+  push:
+    branches: [metro-completed-audit]
+permissions:
+  contents: read
+jobs:
+  audit-new-york:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch New York OpenStreetMap track data
+        run: curl --fail --location --retry 2 --max-time 240 --output /tmp/new-york.osm.pbf https://download.geofabrik.de/north-america/us/new-york-latest.osm.pbf
+      - name: Prepare metro relation extract
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install osmium-tool
+          osmium tags-filter /tmp/new-york.osm.pbf r/route=subway r/route_master=subway -o /tmp/metro-tracks.osm
+          timestamp=$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/new-york.osm.pbf)
+          python3 migrations/metro-osm-xml.py /tmp/metro-tracks.osm "$timestamp" > /tmp/new-york-metro.json
+      - name: Audit line membership, terminals and colors
+        run: |
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          data = json.load(open("/tmp/new-york-metro.json"))
+          print("Snapshot", data["osm3s"]["timestamp_osm_base"])
+          for object_kind in ("route_master", "route"):
+              print("NETWORKS", object_kind, Counter((r["tags"].get("network"), r["tags"].get("operator"))
+                         for r in data["elements"] if r["tags"].get("type") == object_kind))
+          for r in data["elements"]:
+              t = r["tags"]
+              if t.get("type") not in ("route_master", "route"):
+                  continue
+              print("NYC_RELATION", json.dumps([r["id"], t.get("type"), t.get("ref"), t.get("network"),
+                    t.get("operator"), t.get("name"), t.get("from"), t.get("to"), t.get("colour"),
+                    sum(m["type"]=="way" and m.get("geometry") is not None for m in r["members"])]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: new-york-metro-osm
+          path: /tmp/new-york-metro.json
+  compare-preprocessed-osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect the Rotterdam validator export
+        run: |
+          curl --fail --location --max-time 30 --output /tmp/rotterdam-validator.geojson https://cdn.organicmaps.app/subway/rotterdam.geojson ||
+            curl --fail --location --max-time 30 --output /tmp/rotterdam-validator.geojson https://maps.mail.ru/osm/tools/subways/latest/rotterdam.geojson
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          data = json.load(open("/tmp/rotterdam-validator.geojson"))
+          print("VALIDATOR_TYPES", Counter(f["geometry"]["type"] for f in data.get("features", []) if f.get("geometry")))
+          lines = [f for f in data.get("features", []) if f.get("geometry",{}).get("type") in ("LineString","MultiLineString")]
+          for f in lines[:25]:
+              print("VALIDATOR_LINE",json.dumps(f["properties"]), len(f["geometry"]["coordinates"]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rotterdam-validator-geojson
+          path: /tmp/rotterdam-validator.geojson
