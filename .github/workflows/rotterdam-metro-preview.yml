@@ -10,8 +10,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch and validate Rotterdam track routes
-        run: node migrations/import-metro-routes.mjs rotterdam
+      - name: Download the South Holland OpenStreetMap extract
+        run: curl --fail --location --retry 2 --max-time 100 --output /tmp/zuid-holland.osm.pbf https://download.geofabrik.de/europe/netherlands/zuid-holland-latest.osm.pbf
+      - name: Install Osmium
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install osmium-tool
+      - name: Extract and validate Rotterdam track routes
+        run: |
+          osmium tags-filter /tmp/zuid-holland.osm.pbf r/route=subway,light_rail r/route_master=subway,light_rail -o /tmp/metro-tracks.osm
+          timestamp=$(osmium fileinfo -g header.option.osmosis_replication_timestamp /tmp/zuid-holland.osm.pbf)
+          python3 migrations/metro-osm-xml.py /tmp/metro-tracks.osm "$timestamp" > /tmp/rotterdam-metro.json
+          node migrations/import-metro-routes.mjs rotterdam --input /tmp/rotterdam-metro.json
       - name: Emit verified route data
         run: |
           python3 -c 'import base64; from pathlib import Path; s=base64.b64encode(Path("output/metro-routes/rotterdam-routes.json").read_bytes()).decode(); print("\n".join("METRO_DATA " + s[i:i+2000] for i in range(0,len(s),2000)))'
