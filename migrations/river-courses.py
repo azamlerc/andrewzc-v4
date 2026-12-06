@@ -10,7 +10,7 @@ RIVER_CLASSES = {"River", "River (Intermittent)", "Intermittent River", "Lake Ce
 METERS_PER_DEGREE = 111195
 
 
-def read_courses(path, selected):
+def read_courses(path, selected, by_record=False):
     projection = path.with_suffix(".prj").read_text()
     if 'GEOGCS[' not in projection or 'WGS_1984' not in projection:
         raise ValueError(f"{path.name} must use WGS 84 longitude and latitude")
@@ -43,9 +43,9 @@ def read_courses(path, selected):
             offset, length = fields[name]
             return row[offset:offset + length].decode("utf-8").replace("\0", "").strip()
 
-        qid = field("wikidataid")
+        selector = record if by_record else field("wikidataid")
         kind = field("featurecla")
-        if row[0] == 42 or qid not in selected or kind not in RIVER_CLASSES:
+        if row[0] == 42 or selector not in selected or kind not in RIVER_CLASSES:
             continue
         if struct.unpack_from("<i", shape, start)[0] != 3:
             raise ValueError(f"Unexpected shape type in record {record}")
@@ -59,9 +59,9 @@ def read_courses(path, selected):
         for first, last in zip(starts, starts[1:]):
             if not 0 <= first < last - 1 < point_count:
                 raise ValueError(f"Invalid PolyLine part in record {record}")
-            courses[qid]["lines"].append(points[first:last])
-        courses[qid]["records"].append(record)
-        courses[qid]["river"] |= kind != "Lake Centerline"
+            courses[selector]["lines"].append(points[first:last])
+        courses[selector]["records"].append(record)
+        courses[selector]["river"] |= kind != "Lake Centerline"
     if shape_offset != len(shape):
         raise ValueError("The .shp and .dbf have different record counts")
     return version, courses
@@ -98,6 +98,18 @@ def simplify(line, tolerance):
     return [point for i, point in enumerate(rounded) if i == 0 or point != rounded[i - 1]]
 
 
+def route_geometry(lines, tolerance, key):
+    parts = [simplify(line, tolerance) for line in lines] if tolerance else lines
+    parts = [part for part in parts if len(part) >= 2]
+    if not parts or any(not (-180 <= lon <= 180 and -90 <= lat <= 90)
+                        for line in parts for lon, lat in line):
+        raise ValueError(f"Invalid course coordinates for {key}")
+    return {
+        "type": "LineString" if len(parts) == 1 else "MultiLineString",
+        "coordinates": parts[0] if len(parts) == 1 else parts,
+    }
+
+
 def extract(path, tolerance, selection):
     version, courses = read_courses(path, set(selection.values()))
     geometries = {}
@@ -105,23 +117,47 @@ def extract(path, tolerance, selection):
         course = courses[qid]
         if not course["river"]:
             raise ValueError(f"No river for {key} ({qid}) in {path.name}")
-        parts = [simplify(line, tolerance) for line in course["lines"]]
-        parts = [part for part in parts if len(part) >= 2]
-        if not parts or any(not (-180 <= lon <= 180 and -90 <= lat <= 90)
-                            for line in parts for lon, lat in line):
-            raise ValueError(f"Invalid course coordinates for {key}")
         geometries[key] = {
-            "geometry": {
-                "type": "LineString" if len(parts) == 1 else "MultiLineString",
-                "coordinates": parts[0] if len(parts) == 1 else parts,
-            },
+            "geometry": route_geometry(course["lines"], tolerance, key),
             "source": {"name": "Natural Earth", "layer": path.stem, "version": version,
                        "wikidata": qid, "records": course["records"], "toleranceMeters": tolerance},
         }
     return geometries
 
 
+def extract_plan(root, tolerance, selection):
+    layers = {}
+    for key, source in selection.items():
+        layer, records = source["layer"], source["records"]
+        if not layer.startswith("ne_10m_rivers_") or not layer.isascii() or not layer.isidentifier():
+            raise ValueError(f"Invalid river layer for {key}")
+        if (not records or any(type(record) is not int or record < 1 for record in records)
+                or len(set(records)) != len(records)):
+            raise ValueError(f"Invalid source records for {key}")
+        layers.setdefault(layer, {})[key] = source
+
+    geometries = {}
+    for layer, assignments in layers.items():
+        path = root / layer / (layer + ".shp")
+        selected = {record for source in assignments.values() for record in source["records"]}
+        version, courses = read_courses(path, selected, by_record=True)
+        for key, assignment in assignments.items():
+            records = assignment["records"]
+            segments = [courses[record] for record in records]
+            if assignment["version"] != version:
+                raise ValueError(f"Source version differs for {key}")
+            if not all(c["records"] for c in segments) or not any(c["river"] for c in segments):
+                raise ValueError(f"Missing river records for {key}")
+            lines = [line for course in segments for line in course["lines"]]
+            source = {field: assignment[field] for field in ("wikidata", "riverNumber") if field in assignment}
+            source.update(name="Natural Earth", layer=layer, version=version,
+                          records=records, toleranceMeters=tolerance)
+            geometries[key] = {"geometry": route_geometry(lines, tolerance, key), "source": source}
+    return geometries
+
+
 if __name__ == "__main__":
-    path, tolerance = sys.argv[1:]
-    json.dump(extract(Path(path), float(tolerance), json.load(sys.stdin)), sys.stdout,
+    path, tolerance = sys.argv[1:3]
+    worker = extract_plan if sys.argv[3:] == ["plan"] else extract
+    json.dump(worker(Path(path), float(tolerance), json.load(sys.stdin)), sys.stdout,
               separators=(",", ":"), allow_nan=False)
