@@ -1,0 +1,62 @@
+name: Completed metro export audit
+on:
+  push:
+    branches: [completed-metro-routes]
+    paths:
+      - '.github/workflows/completed-metro-exports.yml'
+      - 'migrations/completed-metro-exports.json'
+      - 'migrations/completed-metro-exports.mjs'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit the validator exports
+        run: |
+          mkdir -p output/metro-audit
+          python3 - <<'PY'
+          from collections import Counter, defaultdict
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.request import urlopen, Request
+          import json, urllib.error
+          scopes = json.load(open("migrations/completed-metro-exports.json"))
+          def audit(pair):
+              key, scope = pair
+              errors = []
+              for base in ("https://cdn.organicmaps.app/subway/", "https://maps.mail.ru/osm/tools/subways/latest/"):
+                  url = base + scope["slug"] + ".geojson"
+                  try:
+                      with urlopen(Request(url, headers={"User-Agent": "andrewzc-v4 metro export audit"}), timeout=12) as result:
+                          source = json.load(result)
+                      groups = defaultdict(list)
+                      for f in source["features"]:
+                          g = f.get("geometry") or {}
+                          if g.get("type") not in {"LineString", "MultiLineString"}:
+                              continue
+                          p = f.get("properties") or {}
+                          coords = g["coordinates"]
+                          if g["type"] == "LineString":
+                              coords = [coords]
+                          groups[p.get("ref") or ""].append([p.get("name"), p.get("stroke"), sum(map(len,coords))])
+                      if not groups:
+                          raise ValueError("No line tracks")
+                      Path("output/metro-audit/" + key + ".geojson").write_text(json.dumps(source, separators=(",",":")))
+                      sample = {ref:sorted(set((n or "", c or "") for n,c,_ in fs)) for ref, fs in groups.items()}
+                      return {"key":key, "url":url, "groups":sample, "variants":sum(map(len,groups.values()))}
+                  except (OSError, ValueError, KeyError) as error:
+                      errors.append(str(error))
+              return {"key":key, "errors":errors}
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              out = list(pool.map(audit, scopes.items()))
+          for row in out:
+              print("METRO_SCOPE",json.dumps(row,ensure_ascii=False,separators=(",",":")))
+          Path("output/metro-audit/report.json").write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: completed-metro-audit
+          path: output/metro-audit/*
