@@ -1,0 +1,48 @@
+{
+  "rotterdam": {
+    "name": "Rotterdam Metro",
+    "bbox": [
+      51.8,
+      3.98,
+      52.13,
+      4.68
+    ],
+    "operator": "\\bRET\\b|Rotterdamse Elektrische Tram",
+    "modes": [
+      "subway",
+      "light_rail"
+    ],
+    "lines": {
+      "A": {
+        "terminals": [
+          "Binnenhof",
+          "Vlaardingen West"
+        ]
+      },
+      "B": {
+        "terminals": [
+          "Nesselande",
+          "Hoek van Holland Strand"
+        ]
+      },
+      "C": {
+        "terminals": [
+          "De Terp",
+          "De Akkers"
+        ]
+      },
+      "D": {
+        "terminals": [
+          "De Akkers",
+          "Rotterdam Centraal"
+        ]
+      },
+      "E": {
+        "terminals": [
+          "Slinge",
+          "Den Haag Centraal"
+        ]
+      }
+    }
+  }
+}
