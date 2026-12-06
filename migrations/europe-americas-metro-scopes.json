@@ -1,0 +1,1199 @@
+{
+  "moscow": {
+    "name": "Moscow",
+    "slug": "moscow",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4"
+      },
+      "5": {
+        "ref": [
+          "5"
+        ],
+        "label": "Line 5"
+      },
+      "6": {
+        "ref": [
+          "6"
+        ],
+        "label": "Line 6"
+      },
+      "7": {
+        "ref": [
+          "7"
+        ],
+        "label": "Line 7"
+      },
+      "8": {
+        "ref": [
+          "8"
+        ],
+        "label": "Line 8"
+      },
+      "9": {
+        "ref": [
+          "9"
+        ],
+        "label": "Line 9"
+      },
+      "10": {
+        "ref": [
+          "10"
+        ],
+        "label": "Line 10"
+      },
+      "11": {
+        "ref": [
+          "11"
+        ],
+        "label": "Line 11"
+      },
+      "12": {
+        "ref": [
+          "12"
+        ],
+        "label": "Line 12"
+      },
+      "15": {
+        "ref": [
+          "15"
+        ],
+        "label": "Line 15"
+      },
+      "16": {
+        "ref": [
+          "16"
+        ],
+        "label": "Line 16"
+      },
+      "17": {
+        "ref": [
+          "17"
+        ],
+        "label": "Line 17"
+      },
+      "4a": {
+        "ref": [
+          "4А"
+        ],
+        "label": "Line 4A"
+      },
+      "8a": {
+        "ref": [
+          "8А"
+        ],
+        "label": "Line 8A"
+      }
+    }
+  },
+  "istanbul": {
+    "name": "Istanbul",
+    "slug": "istanbul",
+    "lines": {
+      "m1a": {
+        "ref": [
+          "M1A"
+        ],
+        "label": "Line M1A"
+      },
+      "m4": {
+        "ref": [
+          "M4"
+        ],
+        "label": "Line M4"
+      },
+      "m1b": {
+        "ref": [
+          "M1B"
+        ],
+        "label": "Line M1B"
+      },
+      "m3": {
+        "ref": [
+          "M3"
+        ],
+        "label": "Line M3"
+      },
+      "m9": {
+        "ref": [
+          "M9"
+        ],
+        "label": "Line M9"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      },
+      "m6": {
+        "ref": [
+          "M6"
+        ],
+        "label": "Line M6"
+      },
+      "m5": {
+        "ref": [
+          "M5"
+        ],
+        "label": "Line M5"
+      },
+      "m7": {
+        "ref": [
+          "M7"
+        ],
+        "label": "Line M7"
+      },
+      "m8": {
+        "ref": [
+          "M8"
+        ],
+        "label": "Line M8"
+      },
+      "m11": {
+        "ref": [
+          "M11"
+        ],
+        "label": "Line M11"
+      }
+    }
+  },
+  "santiago": {
+    "name": "Santiago",
+    "slug": "santiago",
+    "lines": {
+      "l4": {
+        "ref": [
+          "L4"
+        ],
+        "label": "Line L4"
+      },
+      "l1": {
+        "ref": [
+          "L1"
+        ],
+        "label": "Line L1"
+      },
+      "l5": {
+        "ref": [
+          "L5"
+        ],
+        "label": "Line L5"
+      },
+      "l6": {
+        "ref": [
+          "L6"
+        ],
+        "label": "Line L6"
+      },
+      "l4a": {
+        "ref": [
+          "L4A"
+        ],
+        "label": "Line L4A"
+      },
+      "l3": {
+        "ref": [
+          "L3"
+        ],
+        "label": "Line L3"
+      },
+      "l2": {
+        "ref": [
+          "L2"
+        ],
+        "label": "Line L2"
+      }
+    }
+  },
+  "sao-paulo": {
+    "name": "São Paulo",
+    "slug": "so_paulo",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3",
+        "color": "#d9001c"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4",
+        "color": "#ffd500"
+      },
+      "5": {
+        "ref": [
+          "5"
+        ],
+        "label": "Line 5"
+      },
+      "6": {
+        "ref": [
+          "6"
+        ],
+        "label": "Line 6"
+      },
+      "15": {
+        "ref": [
+          "15"
+        ],
+        "label": "Line 15"
+      },
+      "17": {
+        "ref": [
+          "17"
+        ],
+        "label": "Line 17"
+      }
+    }
+  },
+  "munich": {
+    "name": "Munich",
+    "slug": "munich",
+    "lines": {
+      "u4": {
+        "ref": [
+          "U4"
+        ],
+        "label": "Line U4"
+      },
+      "u5": {
+        "ref": [
+          "U5"
+        ],
+        "label": "Line U5"
+      },
+      "u6": {
+        "ref": [
+          "U6"
+        ],
+        "label": "Line U6"
+      },
+      "u3": {
+        "ref": [
+          "U3"
+        ],
+        "label": "Line U3"
+      },
+      "u2": {
+        "ref": [
+          "U2"
+        ],
+        "label": "Line U2"
+      },
+      "u1": {
+        "ref": [
+          "U1"
+        ],
+        "label": "Line U1"
+      },
+      "u7": {
+        "ref": [
+          "U7"
+        ],
+        "label": "Line U7"
+      },
+      "u8": {
+        "ref": [
+          "U8"
+        ],
+        "label": "Line U8"
+      }
+    }
+  },
+  "buenos-aires": {
+    "name": "Buenos Aires",
+    "slug": "buenos_aires",
+    "lines": {
+      "a": {
+        "ref": [
+          "A"
+        ],
+        "label": "Line A"
+      },
+      "b": {
+        "ref": [
+          "B"
+        ],
+        "label": "Line B"
+      },
+      "c": {
+        "ref": [
+          "C"
+        ],
+        "label": "Line C"
+      },
+      "d": {
+        "ref": [
+          "D"
+        ],
+        "label": "Line D"
+      },
+      "e": {
+        "ref": [
+          "E"
+        ],
+        "label": "Line E"
+      },
+      "h": {
+        "ref": [
+          "H"
+        ],
+        "label": "Line H"
+      }
+    }
+  },
+  "rome": {
+    "name": "Rome",
+    "slug": "rome",
+    "lines": {
+      "b": {
+        "ref": [
+          "B"
+        ],
+        "label": "Line B"
+      },
+      "a": {
+        "ref": [
+          "A"
+        ],
+        "label": "Line A"
+      },
+      "c": {
+        "ref": [
+          "C"
+        ],
+        "label": "Line C"
+      }
+    }
+  },
+  "saint-petersburg": {
+    "name": "Saint Petersburg",
+    "slug": "saint_petersburg",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4"
+      },
+      "5": {
+        "ref": [
+          "5"
+        ],
+        "label": "Line 5"
+      },
+      "6": {
+        "ref": [
+          "6"
+        ],
+        "label": "Line 6"
+      }
+    }
+  },
+  "toronto": {
+    "name": "Toronto",
+    "slug": "toronto",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4"
+      }
+    }
+  },
+  "athens": {
+    "name": "Athens",
+    "slug": "athens",
+    "lines": {
+      "m1": {
+        "ref": [
+          "Μ1"
+        ],
+        "label": "Line M1"
+      },
+      "m3": {
+        "ref": [
+          "Μ3"
+        ],
+        "label": "Line M3"
+      },
+      "m2": {
+        "ref": [
+          "Μ2"
+        ],
+        "label": "Line M2"
+      }
+    }
+  },
+  "lille": {
+    "name": "Lille",
+    "slug": "lille",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      }
+    }
+  },
+  "bucharest": {
+    "name": "Bucharest",
+    "slug": "bucharest",
+    "lines": {
+      "m3": {
+        "ref": [
+          "M3"
+        ],
+        "label": "Line M3"
+      },
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      },
+      "m4": {
+        "ref": [
+          "M4"
+        ],
+        "label": "Line M4"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      },
+      "m5": {
+        "ref": [
+          "M5"
+        ],
+        "label": "Line M5"
+      }
+    }
+  },
+  "vancouver": {
+    "name": "Vancouver",
+    "slug": "vancouver",
+    "lines": {
+      "canada-line": {
+        "ref": [
+          "Canada Line"
+        ],
+        "label": "Canada Line"
+      },
+      "expo-line": {
+        "ref": [
+          "Expo Line"
+        ],
+        "label": "Expo Line"
+      },
+      "millennium-line": {
+        "ref": [
+          "Millennium Line"
+        ],
+        "label": "Millennium Line"
+      }
+    }
+  },
+  "kyiv": {
+    "name": "Kyiv",
+    "slug": "kiev",
+    "lines": {
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      },
+      "m3": {
+        "ref": [
+          "M3"
+        ],
+        "label": "Line M3"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      }
+    }
+  },
+  "sofia": {
+    "name": "Sofia",
+    "slug": "sofia",
+    "lines": {
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      },
+      "m3": {
+        "ref": [
+          "M3"
+        ],
+        "label": "Line M3"
+      },
+      "m4": {
+        "ref": [
+          "M4"
+        ],
+        "label": "Line M4"
+      }
+    }
+  },
+  "caracas": {
+    "name": "Caracas",
+    "slug": "caracas",
+    "lines": {
+      "l4": {
+        "ref": [
+          "L4"
+        ],
+        "label": "Line L4"
+      },
+      "l3": {
+        "ref": [
+          "L3"
+        ],
+        "label": "Line L3"
+      },
+      "l2": {
+        "ref": [
+          "L2"
+        ],
+        "label": "Line L2"
+      },
+      "l1": {
+        "ref": [
+          "L1"
+        ],
+        "label": "Line L1"
+      }
+    }
+  },
+  "nuremberg": {
+    "name": "Nuremberg",
+    "slug": "nuremberg",
+    "lines": {
+      "u1": {
+        "ref": [
+          "U1"
+        ],
+        "label": "Line U1"
+      },
+      "u2": {
+        "ref": [
+          "U2"
+        ],
+        "label": "Line U2"
+      },
+      "u3": {
+        "ref": [
+          "U3"
+        ],
+        "label": "Line U3"
+      }
+    }
+  },
+  "copenhagen": {
+    "name": "Copenhagen",
+    "slug": "copenhagen",
+    "lines": {
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      },
+      "m3": {
+        "ref": [
+          "M3"
+        ],
+        "label": "Line M3"
+      },
+      "m4": {
+        "ref": [
+          "M4"
+        ],
+        "label": "Line M4"
+      }
+    }
+  },
+  "rio-de-janeiro": {
+    "name": "Rio de Janeiro",
+    "slug": "rio_de_janeiro",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "4": {
+        "ref": [
+          "4"
+        ],
+        "label": "Line 4"
+      }
+    }
+  },
+  "amsterdam": {
+    "name": "Amsterdam",
+    "slug": "amsterdam",
+    "lines": {
+      "50": {
+        "ref": [
+          "50"
+        ],
+        "label": "Line 50"
+      },
+      "51": {
+        "ref": [
+          "51"
+        ],
+        "label": "Line 51"
+      },
+      "52": {
+        "ref": [
+          "52"
+        ],
+        "label": "Line 52"
+      },
+      "53": {
+        "ref": [
+          "53"
+        ],
+        "label": "Line 53"
+      },
+      "54": {
+        "ref": [
+          "54"
+        ],
+        "label": "Line 54"
+      }
+    }
+  },
+  "atlanta": {
+    "name": "Atlanta",
+    "slug": "atlanta",
+    "lines": {
+      "blue": {
+        "ref": [
+          "Blue"
+        ],
+        "label": "Line Blue"
+      },
+      "green": {
+        "ref": [
+          "Green"
+        ],
+        "label": "Line Green"
+      },
+      "red": {
+        "ref": [
+          "Red"
+        ],
+        "label": "Line Red"
+      },
+      "gold": {
+        "ref": [
+          "Gold"
+        ],
+        "label": "Line Gold"
+      }
+    }
+  },
+  "monterrey": {
+    "name": "Monterrey",
+    "slug": "monterrey",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3"
+      }
+    }
+  },
+  "toulouse": {
+    "name": "Toulouse",
+    "slug": "toulouse",
+    "lines": {
+      "b": {
+        "ref": [
+          "B"
+        ],
+        "label": "Line B"
+      },
+      "a": {
+        "ref": [
+          "A"
+        ],
+        "label": "Line A"
+      }
+    }
+  },
+  "minsk": {
+    "name": "Minsk",
+    "slug": "minsk",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3"
+        ],
+        "label": "Line 3"
+      }
+    }
+  },
+  "panama-city": {
+    "name": "Panama City",
+    "slug": "panama_city",
+    "lines": {
+      "l1": {
+        "ref": [
+          "L1"
+        ],
+        "label": "Line L1"
+      },
+      "l2": {
+        "ref": [
+          "L2"
+        ],
+        "label": "Line L2"
+      }
+    }
+  },
+  "lima": {
+    "name": "Lima",
+    "slug": "lima",
+    "lines": {
+      "l1": {
+        "ref": [
+          "L1"
+        ],
+        "label": "Line L1"
+      },
+      "l2": {
+        "ref": [
+          "L2"
+        ],
+        "label": "Line L2"
+      }
+    }
+  },
+  "helsinki": {
+    "name": "Helsinki",
+    "slug": "helsinki",
+    "lines": {
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      }
+    }
+  },
+  "kharkiv": {
+    "name": "Kharkiv",
+    "slug": "kharkiv",
+    "lines": {
+      "1": {
+        "ref": [
+          "1 Холодногірсько-Заводська"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2 Салтівська"
+        ],
+        "label": "Line 2"
+      },
+      "3": {
+        "ref": [
+          "3 Олексіївська"
+        ],
+        "label": "Line 3"
+      }
+    }
+  },
+  "marseille": {
+    "name": "Marseille",
+    "slug": "marseille",
+    "lines": {
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      },
+      "m2": {
+        "ref": [
+          "M2"
+        ],
+        "label": "Line M2"
+      }
+    }
+  },
+  "turin": {
+    "name": "Turin",
+    "slug": "turin",
+    "lines": {
+      "m1": {
+        "ref": [
+          "M1"
+        ],
+        "label": "Line M1"
+      }
+    }
+  },
+  "salvador": {
+    "name": "Salvador",
+    "slug": "salvador",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      }
+    }
+  },
+  "belo-horizonte": {
+    "name": "Belo Horizonte",
+    "slug": "belo_horizonte",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      }
+    }
+  },
+  "los-angeles": {
+    "name": "Los Angeles",
+    "slug": "los_angeles",
+    "lines": {
+      "b": {
+        "ref": [
+          "B"
+        ],
+        "label": "Line B"
+      },
+      "d": {
+        "ref": [
+          "D"
+        ],
+        "label": "Line D"
+      }
+    }
+  },
+  "cleveland": {
+    "name": "Cleveland",
+    "slug": "cleveland",
+    "lines": {
+      "red": {
+        "ref": [
+          "Red"
+        ],
+        "label": "Line Red"
+      }
+    }
+  },
+  "thessaloniki": {
+    "name": "Thessaloniki",
+    "slug": "thessaloniki_",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      }
+    }
+  },
+  "brescia": {
+    "name": "Brescia",
+    "slug": "brescia",
+    "lines": {
+      "1": {
+        "ref": [
+          "Metropolitana"
+        ],
+        "label": "Line 1"
+      }
+    }
+  },
+  "san-juan": {
+    "name": "San Juan",
+    "slug": "san_juan_puerto_rico",
+    "lines": {
+      "tren-urbano": {
+        "ref": [
+          "Tren Urbano"
+        ],
+        "label": "Tren Urbano"
+      }
+    }
+  },
+  "glasgow": {
+    "name": "Glasgow",
+    "slug": "glasgow",
+    "lines": {
+      "subway": {
+        "ref": [
+          "Subway"
+        ],
+        "label": "Subway",
+        "color": "#ff6600"
+      }
+    }
+  },
+  "nizhny-novgorod": {
+    "name": "Nizhny Novgorod",
+    "slug": "nizhny_novgorod",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      },
+      "2": {
+        "ref": [
+          "2"
+        ],
+        "label": "Line 2"
+      }
+    }
+  },
+  "quito": {
+    "name": "Quito",
+    "slug": "quito",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      }
+    }
+  },
+  "lausanne": {
+    "name": "Lausanne",
+    "slug": "lausanne",
+    "lines": {
+      "m2": {
+        "ref": [
+          "m2"
+        ],
+        "label": "Line m2"
+      }
+    }
+  },
+  "catania": {
+    "name": "Catania",
+    "slug": "catania",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      }
+    }
+  },
+  "kazan": {
+    "name": "Kazan",
+    "slug": "kazan",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      }
+    }
+  },
+  "samara": {
+    "name": "Samara",
+    "slug": "samara",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      }
+    }
+  },
+  "genoa": {
+    "name": "Genoa",
+    "slug": "genoa",
+    "lines": {
+      "1": {
+        "ref": [
+          "Metropolitana"
+        ],
+        "label": "Line 1"
+      }
+    }
+  },
+  "dnipro": {
+    "name": "Dnipro",
+    "slug": "dnipro",
+    "lines": {
+      "1": {
+        "ref": [
+          "1"
+        ],
+        "label": "Line 1"
+      }
+    }
+  }
+}
