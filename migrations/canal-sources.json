@@ -73,5 +73,2440 @@
       38,
       48
     ]
+  },
+  "bossuit-kortrijk-canal": {
+    "osm": [
+      "relation",
+      10272848
+    ],
+    "wikidata": "Q603702",
+    "lengthKmRange": [
+      14,
+      17
+    ],
+    "osmTags": {
+      "type": "waterway",
+      "wikidata": "Q603702",
+      "name": "Kanaal Bossuit-Kortrijk"
+    }
+  },
+  "bruges-ostend-canal": {
+    "osm": [
+      "relation",
+      12950729
+    ],
+    "wikidata": "Q2481117",
+    "lengthKmRange": [
+      19,
+      24
+    ]
+  },
+  "brussels-charleroi-canal": {
+    "osm": [
+      "relation",
+      1968244
+    ],
+    "wikidata": "Q1723575",
+    "lengthKmRange": [
+      64,
+      76
+    ]
+  },
+  "brussels-scheldt-canal": {
+    "osm": [
+      "relation",
+      1968245
+    ],
+    "wikidata": "Q2117579",
+    "lengthKmRange": [
+      32,
+      38
+    ]
+  },
+  "canal-lateral-a-la-loire": {
+    "osm": [
+      "relation",
+      1082888
+    ],
+    "wikidata": "Q1032697",
+    "lengthKmRange": [
+      185,
+      210
+    ],
+    "osmTags": {
+      "type": "waterway",
+      "name": "Canal Latéral à la Loire"
+    }
+  },
+  "canal-nimy-blaton-peronnes": {
+    "osm": [
+      "relation",
+      9662002
+    ],
+    "wikidata": "Q2434753",
+    "lengthKmRange": [
+      36,
+      41
+    ]
+  },
+  "canal-de-briare": {
+    "osm": [
+      "relation",
+      1108144
+    ],
+    "wikidata": "Q432090",
+    "lengthKmRange": [
+      54,
+      60
+    ]
+  },
+  "canal-de-castilla": {
+    "osm": [
+      "relation",
+      2196098
+    ],
+    "wikidata": "Q1032560",
+    "lengthKmRange": [
+      202,
+      214
+    ],
+    "additionalOsm": [
+      {
+        "osm": [
+          "relation",
+          2196099
+        ]
+      }
+    ]
+  },
+  "canal-du-loing": {
+    "osm": [
+      "relation",
+      1108161
+    ],
+    "wikidata": "Q1032662",
+    "lengthKmRange": [
+      45,
+      51
+    ]
+  },
+  "chesapeake-delaware-canal": {
+    "osm": [
+      "relation",
+      375039
+    ],
+    "wikidata": "Q5092885",
+    "lengthKmRange": [
+      28,
+      34
+    ]
+  },
+  "chesapeake-ohio-canal": {
+    "osm": [
+      "relation",
+      2193912
+    ],
+    "wikidata": "Q1070564",
+    "lengthKmRange": [
+      280,
+      310
+    ],
+    "osmTags": {
+      "type": "route",
+      "route": "derelict_canal",
+      "wikidata": "Q1070564"
+    },
+    "channelTags": [
+      "canal",
+      "derelict_canal",
+      "drain",
+      "stream",
+      "ditch",
+      "river",
+      "link",
+      "fairway"
+    ]
+  },
+  "delaware-raritan-canal": {
+    "osm": [
+      "relation",
+      2193914
+    ],
+    "wikidata": "Q2131731",
+    "lengthKmRange": [
+      90,
+      103
+    ]
+  },
+  "eindhovensch-kanaal": {
+    "osm": [
+      "relation",
+      8452431
+    ],
+    "wikidata": "Q1949882",
+    "lengthKmRange": [
+      12,
+      16
+    ]
+  },
+  "erie-canal": {
+    "osm": [
+      "relation",
+      1823647
+    ],
+    "wikidata": "Q459578",
+    "lengthKmRange": [
+      530,
+      560
+    ]
+  },
+  "ghent-terneuzen-canal": {
+    "osm": [
+      "relation",
+      12230517
+    ],
+    "wikidata": "Q1009271",
+    "lengthKmRange": [
+      30,
+      37
+    ]
+  },
+  "grand-union-canal": {
+    "osm": [
+      "relation",
+      3874474
+    ],
+    "wikidata": "Q19914",
+    "lengthKmRange": [
+      205,
+      232
+    ]
+  },
+  "julianakanaal": {
+    "osm": [
+      "relation",
+      5362867
+    ],
+    "wikidata": "Q1712089",
+    "lengthKmRange": [
+      33,
+      40
+    ]
+  },
+  "leopold-canal": {
+    "osm": [
+      "relation",
+      17905730
+    ],
+    "wikidata": "Q2001706",
+    "lengthKmRange": [
+      39,
+      48
+    ]
+  },
+  "naviglio-grande": {
+    "osm": [
+      "relation",
+      3340142
+    ],
+    "wikidata": "Q1416580",
+    "lengthKmRange": [
+      47,
+      54
+    ]
+  },
+  "oudegracht": {
+    "osm": [
+      "relation",
+      13067276
+    ],
+    "wikidata": "Q3191462",
+    "lengthKmRange": [
+      1.5,
+      2.4
+    ]
+  },
+  "oxford-canal": {
+    "osm": [
+      "relation",
+      1956190
+    ],
+    "wikidata": "Q238725",
+    "lengthKmRange": [
+      114,
+      133
+    ]
+  },
+  "qaraqum-canal": {
+    "osm": [
+      "relation",
+      3009757
+    ],
+    "wikidata": "Q224919",
+    "lengthKmRange": [
+      1275,
+      1440
+    ]
+  },
+  "regents-canal": {
+    "osm": [
+      "relation",
+      3878210
+    ],
+    "wikidata": "Q2004584",
+    "lengthKmRange": [
+      12,
+      16
+    ]
+  },
+  "rideau-canal": {
+    "osm": [
+      "relation",
+      299120
+    ],
+    "wikidata": "Q651323",
+    "lengthKmRange": [
+      194,
+      214
+    ]
+  },
+  "ringvaart": {
+    "osm": [
+      "relation",
+      12930526
+    ],
+    "wikidata": "Q7476106",
+    "lengthKmRange": [
+      56,
+      66
+    ]
+  },
+  "roeselare-leie-canal": {
+    "osm": [
+      "relation",
+      10966139
+    ],
+    "wikidata": "Q2737686",
+    "lengthKmRange": [
+      14,
+      19
+    ]
+  },
+  "saimaa-canal": {
+    "osm": [
+      "relation",
+      1468620
+    ],
+    "wikidata": "Q1129324",
+    "lengthKmRange": [
+      53,
+      60
+    ]
+  },
+  "shinnecock-canal": {
+    "osm": [
+      "relation",
+      16602654
+    ],
+    "wikidata": "Q7497677",
+    "lengthKmRange": [
+      1.4,
+      2.6
+    ]
+  },
+  "stichkanal-hannover-linden": {
+    "osm": [
+      "relation",
+      412898
+    ],
+    "wikidata": "Q1703184",
+    "lengthKmRange": [
+      9,
+      13
+    ]
+  },
+  "stratford-upon-avon-canal": {
+    "osm": [
+      "relation",
+      8391322
+    ],
+    "wikidata": "Q7621930",
+    "lengthKmRange": [
+      36,
+      45
+    ]
+  },
+  "teltowkanal": {
+    "osm": [
+      "relation",
+      412169
+    ],
+    "wikidata": "Q562206",
+    "lengthKmRange": [
+      36,
+      42
+    ]
+  },
+  "vinh-te-canal": {
+    "osm": [
+      "relation",
+      17903396
+    ],
+    "wikidata": "Q7945033",
+    "lengthKmRange": [
+      60,
+      74
+    ]
+  },
+  "white-sea-baltic-canal": {
+    "osm": [
+      "relation",
+      9909116
+    ],
+    "wikidata": "Q461457",
+    "lengthKmRange": [
+      206,
+      239
+    ]
+  },
+  "canal-saint-martin": {
+    "osm": [
+      "relation",
+      1164565
+    ],
+    "wikidata": "Q860172",
+    "lengthKmRange": [
+      4,
+      5.4
+    ],
+    "mainWayIds": [
+      236735250,
+      16403668,
+      99530899,
+      99530894,
+      236735253,
+      236735252,
+      55462325,
+      162762327,
+      162762329,
+      99530935,
+      99530954,
+      162762328,
+      99530957,
+      99530968,
+      162762330,
+      59291961,
+      59291968,
+      236742052,
+      162760160,
+      162760163,
+      99533678
+    ]
+  },
+  "canal-de-saint-denis": {
+    "osm": [
+      "relation",
+      1164564
+    ],
+    "wikidata": "Q736458",
+    "lengthKmRange": [
+      6,
+      7.7
+    ]
+  },
+  "canal-de-laisne-a-la-marne": {
+    "osm": [
+      "relation",
+      1341860
+    ],
+    "wikidata": "Q669027",
+    "lengthKmRange": [
+      49,
+      60
+    ]
+  },
+  "canal-du-nord": {
+    "osm": [
+      "relation",
+      1812717
+    ],
+    "wikidata": "Q838591",
+    "lengthKmRange": [
+      90,
+      101
+    ]
+  },
+  "canal-des-moeres": {
+    "osm": [
+      "relation",
+      2251390
+    ],
+    "wikidata": "Q49244012",
+    "lengthKmRange": [
+      9,
+      13
+    ]
+  },
+  "canal-de-la-sambre-a-loise": {
+    "osm": [
+      "relation",
+      1243335
+    ],
+    "wikidata": "Q677388",
+    "lengthKmRange": [
+      65,
+      75
+    ],
+    "additionalOsm": [
+      {
+        "osm": [
+          "relation",
+          1600643
+        ]
+      }
+    ]
+  },
+  "canal-de-la-sensee": {
+    "osm": [
+      "relation",
+      1812716
+    ],
+    "wikidata": "Q2936064",
+    "lengthKmRange": [
+      20,
+      31
+    ],
+    "additionalOsm": [
+      {
+        "osm": [
+          "relation",
+          1812715
+        ]
+      }
+    ]
+  },
+  "canal-des-ardennes": {
+    "osm": [
+      "relation",
+      1351648
+    ],
+    "wikidata": "Q328903",
+    "lengthKmRange": [
+      80,
+      95
+    ],
+    "additionalOsm": [
+      {
+        "osm": [
+          "relation",
+          1600533
+        ]
+      }
+    ]
+  },
+  "venice-grand-canal": {
+    "osm": [
+      "way",
+      398987317
+    ],
+    "wikidata": "Q309243",
+    "lengthKmRange": [
+      3.2,
+      4.6
+    ]
+  },
+  "dubai-canal": {
+    "osm": [
+      "way",
+      364038277
+    ],
+    "wikidata": "Q20402852",
+    "lengthKmRange": [
+      2.8,
+      4.0
+    ],
+    "wayNodeRange": [
+      4523083074,
+      3681469275
+    ]
+  },
+  "donaukanal": {
+    "osm": [
+      "way",
+      28281701
+    ],
+    "wikidata": "Q701695",
+    "lengthKmRange": [
+      15,
+      20
+    ],
+    "osmTags": {
+      "name": "Donaukanal",
+      "wikidata": "Q701695",
+      "waterway": "river"
+    }
+  },
+  "canal-lateral-a-laisne": {
+    "wikimedia": true,
+    "wikidata": "Q1032692",
+    "lengthKmRange": [
+      48,
+      54
+    ]
+  },
+  "canal-de-l'ourcq": {
+    "wikimedia": true,
+    "wikidata": "Q1032646",
+    "lengthKmRange": [
+      95,
+      112
+    ]
+  },
+  "gowanus-canal": {
+    "wikimedia": true,
+    "wikidata": "Q1540491",
+    "lengthKmRange": [
+      2.4,
+      3.5
+    ]
+  },
+  "kanal-powodziowy": {
+    "wikimedia": true,
+    "wikidata": "Q11734828",
+    "lengthKmRange": [
+      5,
+      7
+    ]
+  },
+  "kvismare-kanal": {
+    "wikimedia": true,
+    "wikidata": "Q10551187",
+    "lengthKmRange": [
+      18,
+      24
+    ]
+  },
+  "marchfeldcanal": {
+    "wikimedia": true,
+    "wikidata": "Q1893474",
+    "lengthKmRange": [
+      16,
+      22
+    ]
+  },
+  "illinois-waterway": {
+    "wikimedia": true,
+    "wikidata": "Q1381473",
+    "lengthKmRange": [
+      500,
+      560
+    ]
+  },
+  "mittellandkanal": {
+    "osm": [
+      "relation",
+      123743
+    ],
+    "wikidata": "Q48480",
+    "lengthKmRange": [
+      319,
+      333
+    ],
+    "memberRoles": [
+      "main_stream"
+    ]
+  },
+  "canal-de-roubaix": {
+    "osm": [
+      "relation",
+      1348824
+    ],
+    "wikidata": "Q338483",
+    "lengthKmRange": [
+      10,
+      16
+    ],
+    "osmTags": {
+      "type": "waterway",
+      "waterway": "canal",
+      "name": "Canal de Roubaix"
+    }
+  },
+  "leidsevaart": {
+    "osm": [
+      "relation",
+      17908371
+    ],
+    "wikidata": "Q1512783",
+    "lengthKmRange": [
+      25,
+      34
+    ]
+  },
+  "rotterdamse-schie": {
+    "osm": [
+      "relation",
+      17905916
+    ],
+    "wikidata": "Q2169049",
+    "lengthKmRange": [
+      1.9,
+      2.5
+    ],
+    "coverage": "Surviving Rotterdamse Schie"
+  },
+  "volga-baltic-waterway": {
+    "osm": [
+      "relation",
+      16738852
+    ],
+    "wikidata": "Q31263",
+    "lengthKmRange": [
+      785,
+      910
+    ]
+  },
+  "panama-canal": {
+    "osm": [
+      "relation",
+      2389520
+    ],
+    "wikidata": "Q7350",
+    "lengthKmRange": [
+      73,
+      86
+    ],
+    "memberRoles": [
+      "forward",
+      "backward"
+    ],
+    "mainWayIds": [
+      179053881,
+      1470097954,
+      472165635,
+      472165636,
+      472165639,
+      472165640,
+      472165641,
+      472165643,
+      30687435,
+      837625228,
+      837625225,
+      1413388543,
+      837625226,
+      179053888,
+      603141917,
+      472165623,
+      472165625,
+      46978223,
+      179053883,
+      472165615,
+      472165616,
+      472165617,
+      472165618,
+      472165619,
+      179053886,
+      179053882
+    ]
+  },
+  "canal-louvain-dyle": {
+    "osm": [
+      "way",
+      53874355
+    ],
+    "wikidata": "Q1630799",
+    "lengthKmRange": [
+      27,
+      33
+    ],
+    "osmTags": {
+      "name": "Kanaal Leuven-Dijle",
+      "waterway": "canal",
+      "wikidata": "Q1630799"
+    },
+    "additionalOsm": [
+      {
+        "osm": [
+          "way",
+          805079555
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          805079556
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          805079557
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          805079558
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          805079561
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          805079562
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          804890001
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          804890003
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          804890006
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          804890007
+        ],
+        "osmTags": {
+          "name": "Kanaal Leuven-Dijle",
+          "waterway": "canal",
+          "wikidata": "Q1630799"
+        }
+      }
+    ]
+  },
+  "miami-canal": {
+    "osm": [
+      "way",
+      83147733
+    ],
+    "wikidata": "Q6827279",
+    "lengthKmRange": [
+      100,
+      145
+    ],
+    "osmTags": {
+      "name": "Miami Canal",
+      "waterway": "canal"
+    },
+    "additionalOsm": [
+      {
+        "osm": [
+          "way",
+          83147734
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          85247782
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          160755222
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          160755229
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          160755244
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161024494
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161024495
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161526947
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "derelict_canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161526948
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "derelict_canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161587790
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161587794
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161640327
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161640328
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          161883304
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          782845266
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          825339371
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          825339372
+        ],
+        "osmTags": {
+          "name": "Miami Canal",
+          "waterway": "canal"
+        }
+      }
+    ]
+  },
+  "noordzeekanaal": {
+    "osm": [
+      "way",
+      105277152
+    ],
+    "wikidata": "Q119314",
+    "lengthKmRange": [
+      20,
+      24
+    ],
+    "osmTags": {
+      "name": "Noordzeekanaal",
+      "waterway": "canal",
+      "wikidata": "Q119314"
+    },
+    "additionalOsm": [
+      {
+        "osm": [
+          "way",
+          904582101
+        ],
+        "osmTags": {
+          "name": "Noorderbuitenkanaal",
+          "waterway": "canal",
+          "wikidata": "Q34645141"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1105335152
+        ],
+        "osmTags": {
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1243335718
+        ],
+        "osmTags": {
+          "name": "Noordzeekanaal",
+          "waterway": "canal",
+          "wikidata": "Q124361470"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1243335719
+        ],
+        "osmTags": {
+          "waterway": "canal"
+        }
+      }
+    ]
+  },
+  "cape-cod-canal": {
+    "osm": [
+      "way",
+      806170722
+    ],
+    "wikidata": "Q2936092",
+    "lengthKmRange": [
+      11,
+      15
+    ]
+  },
+  "nieuwe-waterweg": {
+    "osm": [
+      "relation",
+      19274117
+    ],
+    "wikidata": "Q1989481",
+    "lengthKmRange": [
+      5.5,
+      8
+    ],
+    "osmTags": {
+      "name": "Nieuwe Waterweg",
+      "wikidata": "Q1989481",
+      "waterway": "river"
+    }
+  },
+  "vliet": {
+    "osm": [
+      "relation",
+      2675569
+    ],
+    "wikidata": "Q2720144",
+    "lengthKmRange": [
+      19,
+      27
+    ],
+    "osmTags": {
+      "name": "Rijn-Schiekanaal",
+      "wikidata": "Q2147523",
+      "waterway": "canal"
+    }
+  },
+  "grand-canal": {
+    "osm": [
+      "relation",
+      1112801
+    ],
+    "wikidata": "Q21042913",
+    "lengthKmRange": [
+      1550,
+      1810
+    ],
+    "memberRoles": [
+      "main_stream",
+      ""
+    ],
+    "coverage": "Beijing–Hangzhou course",
+    "toleranceMeters": 46
+  },
+  "kachhi-canal": {
+    "osm": [
+      "relation",
+      17206806
+    ],
+    "wikidata": "Q6344658",
+    "lengthKmRange": [
+      365,
+      430
+    ],
+    "coverage": "Mapped main canal"
+  },
+  "thun-ship-canal": {
+    "osm": [
+      "way",
+      4224611
+    ],
+    "wikidata": "Q7798870",
+    "lengthKmRange": [
+      0.5,
+      0.75
+    ],
+    "osmTags": {
+      "waterway": "canal"
+    }
+  },
+  "canal-du-rhone-au-rhin": {
+    "wikimedia": true,
+    "wikidata": "Q1755012",
+    "lengthKmRange": [
+      310,
+      365
+    ]
+  },
+  "canal-de-la-marne-au-rhin": {
+    "wikimedia": true,
+    "wikidata": "Q1032612",
+    "lengthKmRange": [
+      280,
+      325
+    ]
+  },
+  "south-north-water-transfer-project": {
+    "osm": [
+      "relation",
+      4279108
+    ],
+    "wikidata": "Q2036542",
+    "lengthKmRange": [
+      2950,
+      3650
+    ],
+    "osmTags": {
+      "name": "南水北调中线",
+      "waterway": "canal",
+      "wikidata": "Q131916345"
+    },
+    "mainWayIds": [
+      1316833713,
+      223393107,
+      239010995,
+      1316833714,
+      743199134,
+      743199135,
+      742772366,
+      430067156,
+      742772367,
+      742772368,
+      742735341,
+      431045602,
+      739668270,
+      739668269,
+      659999594,
+      659999593,
+      739668275,
+      739668276,
+      211261927,
+      317462528,
+      317462526,
+      430072488,
+      430072486,
+      430072489,
+      708915068,
+      740451813,
+      740451814,
+      740451816,
+      740451815,
+      740451817,
+      740451818,
+      740451820,
+      740451819,
+      740451823,
+      740451824,
+      740451828,
+      740451827,
+      740451834,
+      740451833,
+      740451837,
+      740451838,
+      317462529,
+      317462527,
+      317461342,
+      430150403,
+      430150410,
+      430150405,
+      430150407,
+      430150402,
+      430150401,
+      430150406,
+      430150408,
+      430150404,
+      430150409,
+      740515832,
+      740515833,
+      317459461,
+      317459462,
+      740515928,
+      740515927,
+      317459308,
+      317459310,
+      317459312,
+      817339846,
+      817339845,
+      740515844,
+      1315434938,
+      317459305,
+      317459309,
+      317459306,
+      317459307,
+      317459304,
+      740515849,
+      317461341,
+      543960446,
+      740515850,
+      740515851,
+      543960447,
+      740515859,
+      740515858,
+      740515860,
+      740515861,
+      284993930,
+      740515862,
+      740515863,
+      317461155,
+      245985007,
+      317458156,
+      317458161,
+      317458159,
+      317458163,
+      317458155,
+      722264486,
+      722264485,
+      317458160,
+      740515868,
+      317461156,
+      430806683,
+      430806686,
+      239012372,
+      740515873,
+      740515874,
+      740515876,
+      740515875,
+      317460164,
+      740515888,
+      740515887,
+      182023961,
+      468477452,
+      468477450,
+      468477451,
+      468477454,
+      468477475,
+      468477476,
+      239012373,
+      740515900,
+      740515899,
+      317458162,
+      317458157,
+      1281134714,
+      1281134713,
+      317458164,
+      317458158,
+      740515915,
+      740515914,
+      317460110,
+      211261926,
+      429345341,
+      429345342,
+      429345343,
+      429345346,
+      429345339,
+      429345337,
+      429345338,
+      429345345,
+      429345344,
+      429345336,
+      429345340,
+      252799577,
+      684568544,
+      684568543,
+      429477514,
+      429477515,
+      429478959,
+      429478960,
+      429441857,
+      429441856,
+      429441855,
+      1315825745,
+      429441858,
+      1315825746,
+      600448892,
+      600448891,
+      246702283,
+      429439631,
+      429439639,
+      429439630,
+      317462593,
+      703435416,
+      703435415,
+      703435414,
+      703435413,
+      703435412,
+      703435411,
+      703281963,
+      703435409,
+      703435410,
+      703281960,
+      703281961,
+      703281962,
+      701209617,
+      701209616,
+      701209623,
+      701209622,
+      701209625,
+      701209624,
+      701209636,
+      701209635,
+      701209637,
+      704091254,
+      704091255,
+      317462864,
+      317462868,
+      317462861,
+      752057545,
+      752057544,
+      752057546,
+      752057548,
+      752057555,
+      752057553,
+      752057551,
+      752057549,
+      752057550,
+      317462872,
+      317462867,
+      317462874,
+      317462871,
+      696536058,
+      317462866,
+      317462862,
+      317463594,
+      317463584,
+      705638491,
+      317463585,
+      705638492,
+      317463589,
+      245964036,
+      317463581,
+      899109347,
+      899109346,
+      317463593,
+      673008335,
+      673008336,
+      673008338,
+      673008339,
+      673008341,
+      317463587,
+      317463592,
+      317463588,
+      317463591,
+      1009124771,
+      1009124772,
+      317463586,
+      317368952,
+      1334521864,
+      1334521863,
+      974991702,
+      974991703,
+      317463959,
+      317463961,
+      638666957,
+      1098961411,
+      638666956,
+      638666962,
+      360266108,
+      587308193,
+      623236376,
+      623236377,
+      623236378,
+      623236380,
+      563979040,
+      563979039,
+      563549863,
+      852203832,
+      852203831,
+      564415001,
+      564415000,
+      564414997,
+      564414995,
+      566440394,
+      566440395,
+      580936697,
+      581820936,
+      581820934,
+      581820935,
+      582374237,
+      582374238,
+      623236381,
+      576435126,
+      576435127,
+      576435128,
+      697708007,
+      457621036,
+      317466203,
+      317466205,
+      317466208,
+      317466204,
+      457482833,
+      457482664,
+      457482663,
+      457482832,
+      317466207,
+      619916448,
+      619916449,
+      316331053,
+      316331054,
+      316331055,
+      316331056,
+      317466206,
+      261278462,
+      1099666633,
+      1099666632,
+      317464860,
+      264861449,
+      264861447,
+      618421365,
+      618421364,
+      618421363,
+      618421362,
+      618421361,
+      618421360,
+      618421367,
+      1316833690,
+      1316833689,
+      317522590,
+      1420978795,
+      1420978794,
+      317522587,
+      317522589,
+      965195779,
+      317522588,
+      965195784,
+      965195783,
+      317522586,
+      317465239,
+      1316833693,
+      317465254,
+      1316833695,
+      292722383,
+      317465237,
+      317465261,
+      1316833699,
+      317465246,
+      1316833701,
+      292722397,
+      317465252,
+      317465257,
+      317465253,
+      292722392,
+      317465243,
+      292722354,
+      1316833704,
+      317465255,
+      1316833706,
+      317465238,
+      317465245,
+      317465240,
+      549913301,
+      549913300,
+      317465242,
+      317465256,
+      317465249,
+      317465260,
+      317465251,
+      317465258,
+      1315649972,
+      317465250,
+      1315649974,
+      317465259,
+      317465248,
+      317465241,
+      317465247,
+      317465244,
+      317465311,
+      317465310,
+      1488506638,
+      1488506628,
+      1488506628,
+      1488506629,
+      1488506629,
+      462254365,
+      1488506631,
+      965195781,
+      965195782,
+      965195780,
+      1315649973,
+      1315649970,
+      1315649971,
+      1315825742,
+      1315825743,
+      1315825744,
+      223393111,
+      1316833705,
+      1316833702,
+      1316833703,
+      1316833700,
+      1316833697,
+      1316833698,
+      1316833694,
+      1316833691,
+      1316833692,
+      1316833711,
+      1316833710,
+      1316833712,
+      1488506636,
+      1488506632,
+      1488506632,
+      1488506633,
+      1488506637,
+      1488506630,
+      1488506634,
+      1488506635,
+      1040210597,
+      1575993520
+    ],
+    "additionalOsm": [
+      {
+        "osm": [
+          "relation",
+          7444484
+        ],
+        "osmTags": {
+          "name": "南水北调东线",
+          "waterway": "canal",
+          "wikidata": "Q131924430"
+        },
+        "mainWayIds": [
+          636624703,
+          230275064,
+          835911881,
+          492720351,
+          776447062,
+          776447053,
+          1314329346,
+          1314329339,
+          776447038,
+          776446959,
+          776446966,
+          512839930,
+          512839929,
+          284653107,
+          259719397,
+          259719399,
+          505978907,
+          675575920,
+          675575919,
+          675575915,
+          675575916,
+          309489635,
+          385411002,
+          651522541,
+          512839948,
+          385411003,
+          512839946,
+          341492488,
+          384717903,
+          384717902,
+          384717901,
+          1465109593,
+          512859350,
+          1314976917,
+          1305841357,
+          599707047,
+          1305841358,
+          599707045,
+          1314976926,
+          1441838380,
+          255478660,
+          1038057795,
+          1314976928,
+          1180294642,
+          1314588073,
+          1314976936,
+          1314976935,
+          66879817,
+          599707049,
+          512874573,
+          304792817,
+          332887294,
+          332886285,
+          87913973,
+          202814866,
+          911500846,
+          911500847,
+          298838650,
+          1221899594,
+          967150252,
+          967150251,
+          512865636,
+          396292113,
+          396292105,
+          396292104,
+          1221899596,
+          1221899595,
+          396292102,
+          245852675,
+          652019355,
+          652019353,
+          651959813,
+          651959812,
+          1359296025,
+          651959805,
+          512839940,
+          651959810,
+          1359296027,
+          395549105,
+          512839937,
+          395549136,
+          395549104,
+          395493061,
+          741996825,
+          395493062,
+          512865637,
+          87900995,
+          911503380,
+          651534015,
+          651534016,
+          243643177,
+          243644326,
+          243644337,
+          242343313,
+          512839932,
+          242343310,
+          843903866,
+          843903867,
+          87913963,
+          666877585,
+          87913959,
+          738287125,
+          1015964618,
+          1015964619,
+          599707048,
+          846943742,
+          846943743,
+          846943746,
+          846943745,
+          846943732,
+          846943731,
+          87913969,
+          512839934,
+          600430927,
+          512839939,
+          689909427,
+          94212174,
+          512865633,
+          1015964622,
+          512874571,
+          693839089,
+          1100957587,
+          512874572,
+          243137412,
+          1224801647,
+          693839086,
+          243137407,
+          243137414
+        ]
+      },
+      {
+        "osm": [
+          "relation",
+          18023560
+        ],
+        "osmTags": {
+          "name": "南水北调东线北延应急供水",
+          "waterway": "canal"
+        },
+        "mainWayIds": [
+          384717903,
+          341492488,
+          512839946,
+          385411003,
+          512839948,
+          651522541,
+          385411002,
+          309489635,
+          675575916,
+          675575915,
+          675575919,
+          675575920,
+          505978907,
+          259719399,
+          259719397,
+          284653107,
+          512839929,
+          512839930,
+          776446966,
+          776446959,
+          776447038,
+          1312983153,
+          1312983152,
+          1312983151,
+          776447053,
+          776447062,
+          492720351,
+          835911881,
+          230275064,
+          636624703,
+          1314976934,
+          1314300891,
+          1314329342,
+          1314300899,
+          746760202,
+          746760201,
+          587966752,
+          906042068,
+          906042066,
+          256892951,
+          256892952,
+          708017319,
+          256892950,
+          328535708,
+          328525094,
+          676675837,
+          676676196,
+          328525096,
+          678279949,
+          653862521,
+          191966841,
+          588462008,
+          191966834,
+          191966835,
+          191966839,
+          1411778200,
+          1411778201,
+          588248172,
+          372508266,
+          313623992,
+          1314329339,
+          776446951,
+          776446956,
+          776446957,
+          776446954,
+          776446958,
+          776446955,
+          572726230,
+          706328061,
+          706328062,
+          572249803,
+          1314329340
+        ]
+      },
+      {
+        "osm": [
+          "relation",
+          18101749
+        ],
+        "osmTags": {
+          "name": "引江济汉",
+          "waterway": "canal"
+        },
+        "mainWayIds": [
+          518263638,
+          1319397899,
+          1319397898,
+          1221899509,
+          518263627,
+          518263628,
+          518263637,
+          518263634,
+          518263633,
+          398191319,
+          1319397897,
+          1190517271,
+          1190517270,
+          1221899508
+        ]
+      }
+    ],
+    "coverage": "Mapped Eastern and Central routes and associated branches",
+    "toleranceMeters": 120
+  },
+  "canal-des-furnes": {
+    "osm": [
+      "relation",
+      2251915
+    ],
+    "wikidata": "Q2123210",
+    "lengthKmRange": [
+      29,
+      35
+    ],
+    "additionalOsm": [
+      {
+        "osm": [
+          "relation",
+          4636925
+        ]
+      },
+      {
+        "osm": [
+          "way",
+          40784628
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          71010261
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          184131537
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          620946209
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          788530634
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          788530635
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          850109595
+        ],
+        "osmTags": {
+          "name": "Kanaal Plassendale - Duinkerke",
+          "wikidata": "Q2123210",
+          "waterway": "canal"
+        }
+      }
+    ]
+  },
+  "haarlemmertrekvaart": {
+    "osm": [
+      "way",
+      27784706
+    ],
+    "wikidata": "Q650966",
+    "lengthKmRange": [
+      7.5,
+      10
+    ],
+    "osmTags": {
+      "name": "Haarlemmertrekvaart",
+      "waterway": "canal"
+    },
+    "additionalOsm": [
+      {
+        "osm": [
+          "way",
+          55145278
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464194
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464195
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464196
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464197
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464198
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464199
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464200
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464201
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal",
+          "wikidata": "Q650966"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464731
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          101464734
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          148455086
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          638232999
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1206698193
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1239463364
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334229368
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334229369
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250178
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250179
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250180
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250181
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250182
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250183
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250184
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250185
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      },
+      {
+        "osm": [
+          "way",
+          1334250186
+        ],
+        "osmTags": {
+          "name": "Haarlemmertrekvaart",
+          "waterway": "canal"
+        }
+      }
+    ],
+    "coverage": "Surviving Amsterdam–Halfweg alignment"
+  },
+  "eilbekkanal": {
+    "osm": [
+      "relation",
+      318408
+    ],
+    "wikidata": "Q316450",
+    "lengthKmRange": [
+      1.0,
+      1.8
+    ],
+    "osmTags": {
+      "name": "Wandse",
+      "wikidata": "Q316450",
+      "waterway": "river"
+    },
+    "mainWayIds": [
+      25741248
+    ],
+    "coverage": "Eilbekkanal section of the Wandse"
+  },
+  "red-flag-canal": {
+    "osm": [
+      "relation",
+      6705496
+    ],
+    "wikidata": "Q825310",
+    "lengthKmRange": [
+      97,
+      110
+    ],
+    "coverage": "Mapped canal alignment"
+  },
+  "danube-tisa-danube-canal": {
+    "osm": [
+      "relation",
+      4450880
+    ],
+    "wikidata": "Q911549",
+    "lengthKmRange": [
+      450,
+      490
+    ],
+    "coverage": "Mapped main branches"
+  },
+  "amsterdam-canals": {
+    "wikidata": "Q340013",
+    "osmNetwork": {
+      "ways": {
+        "17162472": "Herengracht",
+        "17166659": "Nieuwe Prinsengracht",
+        "17166660": "Keizersgracht",
+        "23289293": "Nieuwe Keizersgracht",
+        "25429202": "Singel",
+        "29404935": "Nieuwe Herengracht",
+        "29473019": "Prinsengracht",
+        "29474674": "Singel",
+        "32050030": "Singel",
+        "69007555": "Singel",
+        "92323947": "Singel",
+        "479495084": "Keizersgracht",
+        "593311097": "Prinsengracht",
+        "601083336": "Keizersgracht",
+        "601083337": "Keizersgracht",
+        "601083338": "Keizersgracht",
+        "1308400525": "Keizersgracht",
+        "1308400526": "Keizersgracht",
+        "1308400529": "Prinsengracht",
+        "1308400530": "Prinsengracht",
+        "1308400531": "Prinsengracht",
+        "1308400532": "Prinsengracht",
+        "1308400533": "Prinsengracht",
+        "1308400534": "Prinsengracht",
+        "1308400535": "Prinsengracht",
+        "1308400536": "Prinsengracht",
+        "1308400537": "Prinsengracht",
+        "1308400538": "Prinsengracht",
+        "1308400539": "Prinsengracht",
+        "1308400540": "Prinsengracht",
+        "1308400541": "Prinsengracht",
+        "1308400542": "Prinsengracht",
+        "1308401458": "Herengracht",
+        "1308401459": "Herengracht",
+        "1308401460": "Keizersgracht",
+        "1308401461": "Keizersgracht",
+        "1308401462": "Keizersgracht",
+        "1308401463": "Keizersgracht",
+        "1308407249": "Singel",
+        "1308407250": "Singel",
+        "1308407251": "Singel",
+        "1308407252": "Singel",
+        "1308407253": "Singel",
+        "1308407254": "Herengracht",
+        "1308407259": "Herengracht",
+        "1308407260": "Herengracht",
+        "1308584519": "Keizersgracht",
+        "1308584520": "Keizersgracht",
+        "1308584521": "Prinsengracht",
+        "1308584523": "Prinsengracht",
+        "1308584524": "Prinsengracht",
+        "1308603119": "Singel",
+        "1308603120": "Singel",
+        "1308603121": "Singel",
+        "1322599231": "Keizersgracht",
+        "1322599232": "Keizersgracht",
+        "1322599233": "Keizersgracht",
+        "1322599234": "Keizersgracht",
+        "1322599240": "Herengracht",
+        "1322599241": "Herengracht",
+        "1322599242": "Herengracht",
+        "1322599243": "Herengracht",
+        "1322599244": "Herengracht",
+        "1322599245": "Herengracht",
+        "1322599246": "Herengracht",
+        "1322599247": "Herengracht",
+        "1322599248": "Herengracht",
+        "1322599249": "Herengracht",
+        "1322601097": "Singel",
+        "1322601098": "Singel",
+        "1322601099": "Singel",
+        "1322601100": "Singel",
+        "1322601101": "Singel",
+        "1322601102": "Singel",
+        "1322601103": "Singel",
+        "1322626493": "Prinsengracht",
+        "1322626504": "Prinsengracht",
+        "1322626505": "Prinsengracht",
+        "1322626506": "Prinsengracht",
+        "1322626508": "Keizersgracht",
+        "1322626509": "Keizersgracht",
+        "1322626514": "Keizersgracht",
+        "1322626515": "Keizersgracht",
+        "1322626516": "Keizersgracht",
+        "1322626517": "Keizersgracht",
+        "1322626530": "Herengracht",
+        "1322626533": "Herengracht",
+        "1322626534": "Herengracht",
+        "1322626535": "Herengracht",
+        "1322626536": "Herengracht",
+        "1322626537": "Herengracht",
+        "1322626538": "Herengracht",
+        "1322626539": "Herengracht",
+        "1322626540": "Herengracht",
+        "1322626541": "Herengracht",
+        "1322626542": "Herengracht",
+        "1322637154": "Prinsengracht",
+        "1322637155": "Prinsengracht",
+        "1322637156": "Prinsengracht",
+        "1322985970": "Nieuwe Keizersgracht",
+        "1322985971": "Nieuwe Keizersgracht",
+        "1322985972": "Nieuwe Prinsengracht",
+        "1322985973": "Nieuwe Prinsengracht",
+        "1322985974": "Nieuwe Prinsengracht",
+        "1322985975": "Nieuwe Prinsengracht",
+        "1322985990": "Nieuwe Prinsengracht",
+        "1322985991": "Nieuwe Prinsengracht",
+        "1322987241": "Nieuwe Herengracht",
+        "1322987242": "Nieuwe Herengracht",
+        "1322987243": "Nieuwe Herengracht",
+        "1322987244": "Nieuwe Herengracht",
+        "1322987245": "Nieuwe Herengracht",
+        "1322987246": "Nieuwe Herengracht",
+        "1322987247": "Nieuwe Herengracht",
+        "1322987248": "Nieuwe Herengracht",
+        "1322987249": "Nieuwe Keizersgracht",
+        "1322987250": "Nieuwe Keizersgracht",
+        "1333516460": "Keizersgracht",
+        "1333516461": "Keizersgracht",
+        "1333529237": "Prinsengracht",
+        "1333529238": "Prinsengracht",
+        "1333529239": "Singel"
+      },
+      "snapshot": "amsterdam-canals-network.json",
+      "url": "https://www.openstreetmap.org/#map=15/52.369/4.897"
+    },
+    "lengthKmRange": [
+      10.5,
+      12
+    ],
+    "coverage": "Principal historic canal belt"
+  },
+  "wabash-and-erie-canal": {
+    "wikidata": "Q7958669",
+    "geojson": {
+      "name": "Indiana GIS Canals",
+      "url": "https://gisdata.in.gov/server/rest/services/Hosted/Canals_RO/FeatureServer/1/query?where=UPPER%28canal_name%29+LIKE+%27%25WABASH%25%27&outFields=canal_name&f=geojson&outSR=4326",
+      "snapshot": "indiana-wabash.json",
+      "properties": {
+        "canal_name": "Wabash-Erie"
+      }
+    },
+    "lengthKmRange": [
+      590,
+      670
+    ],
+    "coverage": "Mapped historical alignment in Indiana"
   }
 }
