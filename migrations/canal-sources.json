@@ -1,0 +1,77 @@
+{
+  "amsterdam-rhine-canal": {
+    "osm": [
+      "relation",
+      2826125
+    ],
+    "wikidata": "Q478348",
+    "lengthKmRange": [
+      65,
+      77
+    ]
+  },
+  "canal-du-midi": {
+    "osm": [
+      "relation",
+      302044
+    ],
+    "wikidata": "Q202494",
+    "lengthKmRange": [
+      230,
+      250
+    ]
+  },
+  "corinthian-canal": {
+    "osm": [
+      "way",
+      165079335
+    ],
+    "wikidata": "Q182873",
+    "lengthKmRange": [
+      5,
+      8
+    ]
+  },
+  "main-donau-kanal": {
+    "osm": [
+      "relation",
+      3677
+    ],
+    "wikidata": "Q153085",
+    "lengthKmRange": [
+      165,
+      182
+    ]
+  },
+  "moscow-canal": {
+    "naturalEarth": "ne_10m_rivers_lake_centerlines",
+    "wikidata": "Q741351",
+    "lengthKmRange": [
+      115,
+      140
+    ]
+  },
+  "suez-canal": {
+    "osm": [
+      "relation",
+      7719838
+    ],
+    "wikidata": "Q899",
+    "lengthKmRange": [
+      155,
+      175
+    ],
+    "mainWayIds": [
+      5038117,
+      925360882
+    ]
+  },
+  "welland-canal": {
+    "naturalEarth": "ne_10m_rivers_north_america",
+    "wikidata": "Q14348",
+    "lengthKmRange": [
+      38,
+      48
+    ]
+  }
+}
