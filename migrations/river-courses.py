@@ -10,7 +10,7 @@ RIVER_CLASSES = {"River", "River (Intermittent)", "Intermittent River", "Lake Ce
 METERS_PER_DEGREE = 111195
 
 
-def read_courses(path, selected):
+def read_courses(path, selected, feature_classes=RIVER_CLASSES):
     projection = path.with_suffix(".prj").read_text()
     if 'GEOGCS[' not in projection or 'WGS_1984' not in projection:
         raise ValueError(f"{path.name} must use WGS 84 longitude and latitude")
@@ -45,7 +45,7 @@ def read_courses(path, selected):
 
         qid = field("wikidataid")
         kind = field("featurecla")
-        if row[0] == 42 or qid not in selected or kind not in RIVER_CLASSES:
+        if row[0] == 42 or qid not in selected or kind not in feature_classes:
             continue
         if struct.unpack_from("<i", shape, start)[0] != 3:
             raise ValueError(f"Unexpected shape type in record {record}")
