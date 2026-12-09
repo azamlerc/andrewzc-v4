@@ -1,5 +1,6 @@
 // andrewzc props cleanup <canonical-page> [--dryrun]
 
+import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, open, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { BSON, MongoClient } from "mongodb";
@@ -7,12 +8,37 @@ import { computeKey, countryCodesFromIcons, simplify } from "../utilities.js";
 
 const identityFields = { key: 1, name: 1, reference: 1, city: 1, link: 1, country: 1, icons: 1, props: 1 };
 const encode = (doc) => BSON.EJSON.stringify(doc, { relaxed: false });
+const legacyIdHash = (id) => createHash("sha256").update(String(id)).digest("hex");
 
 function countryOf({ country, icons }) {
   return country || (Array.isArray(icons) ? countryCodesFromIcons(icons)[0] : undefined);
 }
 
-function findCanonical(row, pageKey, byName, tags) {
+function hasVariant(prop, variant, prefixProp) {
+  const entries = Array.isArray(prop) ? prop : prop?.[prefixProp];
+  return Array.isArray(entries) && entries.some(item => simplify(item?.name) === simplify(variant));
+}
+
+async function loadReviewedMatches(canonicalKey) {
+  const filename = encodeURIComponent(canonicalKey).replaceAll(".", "%2E");
+  let contents;
+  try {
+    contents = await readFile(new URL(`./data/props-cleanup/${filename}.json`, import.meta.url), "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return new Map();
+    throw error;
+  }
+  const matches = new Map();
+  for (const [idHash, list, key, targetKey, variant] of JSON.parse(contents)) {
+    if (!/^[0-9a-f]{64}$/.test(idHash) || !list || !key || !targetKey || matches.has(idHash)) {
+      throw new Error(`Invalid reviewed match for ${list}/${key}`);
+    }
+    matches.set(idHash, { list, key, targetKey, variant });
+  }
+  return matches;
+}
+
+function findCanonical(row, pageKey, byName, tags, prefixProp) {
   const name = simplify(row.name);
   const variant = typeof row.name === "string" && row.name.match(/^(.+?)\s*\((.+?)\)$/);
   const baseName = variant ? simplify(variant[1]) : null;
@@ -41,9 +67,7 @@ function findCanonical(row, pageKey, byName, tags) {
       if (!sameContext && !sameLink && (!sameKey || nameOnlyKey || conflictingContext)) continue;
 
       const prop = target.props?.[pageKey];
-      const hasProp = sharedName
-        ? prop != null
-        : Array.isArray(prop) && prop.some(item => simplify(item?.name) === simplify(variant[2]));
+      const hasProp = sharedName ? prop != null : hasVariant(prop, variant[2], prefixProp);
       matches.push({ target, hasProp });
     }
   }
@@ -54,7 +78,20 @@ function findCanonical(row, pageKey, byName, tags) {
   return hasProp ? { status: "eligible", target } : { status: "missing prop", keys: [target.key] };
 }
 
-export async function inspect(db, canonicalKey, session) {
+function findReviewed(row, reviewed, byKey, prefixProp) {
+  const { targetKey, variant } = reviewed;
+  if (row.list !== reviewed.list || row.key !== reviewed.key) return { status: "reviewed source changed" };
+  const targets = byKey.get(targetKey) || [];
+  if (!targets.length) return { status: "missing", keys: [targetKey] };
+  if (targets.length > 1) return { status: "ambiguous", keys: [targetKey] };
+  const [target] = targets;
+  const prop = target.props?.[row.list];
+  const hasProp = variant ? hasVariant(prop, variant, prefixProp) : prop != null;
+  return hasProp ? { status: "eligible", target } : { status: "missing prop", keys: [targetKey] };
+}
+
+export async function inspect(db, canonicalKey, session, reviewedMatches) {
+  reviewedMatches ??= await loadReviewedMatches(canonicalKey);
   const pages = db.collection("pages");
   const entities = db.collection("entities");
   const canonical = await pages.findOne({ key: canonicalKey }, { session });
@@ -67,12 +104,16 @@ export async function inspect(db, canonicalKey, session) {
   if (!pageKeys.length) return new Map();
 
   const byPage = new Map(pageKeys.map(key => [key, []]));
+  const pagesByKey = new Map(details.map(page => [page.key, page]));
   const tags = canonical.tags || [];
   const byName = new Map();
+  const byKey = new Map();
   for await (const row of entities.find({ list: canonicalKey }, { projection: identityFields, session })) {
     const name = simplify(row.name);
     if (!byName.has(name)) byName.set(name, []);
     byName.get(name).push(row);
+    if (!byKey.has(row.key)) byKey.set(row.key, []);
+    byKey.get(row.key).push(row);
   }
 
   const childParents = new Set(await pages.distinct("propertyOf", { propertyOf: { $in: pageKeys } }, { session }));
@@ -85,7 +126,11 @@ export async function inspect(db, canonicalKey, session) {
   const legacy = entities.find({ list: { $in: pageKeys } }, { promoteValues: false, session }).sort({ list: 1, key: 1, _id: 1 });
   for await (const row of legacy) {
     if (!byPage.has(row.list)) throw new Error(`Invalid legacy list on entity ${row._id}`);
-    const match = findCanonical(row, row.list, byName, tags);
+    const reviewed = reviewedMatches.size ? reviewedMatches.get(legacyIdHash(row._id)) : undefined;
+    const { prefixProp } = pagesByKey.get(row.list);
+    const match = reviewed
+      ? findReviewed(row, reviewed, byKey, prefixProp)
+      : findCanonical(row, row.list, byName, tags, prefixProp);
     const inUse = childParents.has(row.list) || routeRefs.has(JSON.stringify([row.list, row.key]));
     byPage.get(row.list).push({ row, match, inUse });
   }
@@ -135,9 +180,9 @@ function report(byPage, dryRun) {
   return eligibleByPage;
 }
 
-async function deleteVerified(client, db, canonicalKey, eligibleByPage) {
+async function deleteVerified(client, db, canonicalKey, eligibleByPage, reviewedMatches) {
   return client.withSession(session => session.withTransaction(async () => {
-    const current = await inspect(db, canonicalKey, session);
+    const current = await inspect(db, canonicalKey, session, reviewedMatches);
     const entities = db.collection("entities");
     let deleted = 0;
     for (const [key, eligible] of eligibleByPage) {
@@ -159,7 +204,8 @@ async function deleteVerified(client, db, canonicalKey, eligibleByPage) {
 }
 
 export async function cleanup(client, db, canonicalKey, { dryRun, backupRoot = "backup" }) {
-  const byPage = await inspect(db, canonicalKey);
+  const reviewedMatches = await loadReviewedMatches(canonicalKey);
+  const byPage = await inspect(db, canonicalKey, undefined, reviewedMatches);
   const eligible = report(byPage, dryRun);
   if (!byPage.size) return;
 
@@ -167,7 +213,7 @@ export async function cleanup(client, db, canonicalKey, { dryRun, backupRoot = "
   console.log(`Backup: ${directory}`);
   if (dryRun || !eligible.size) return;
 
-  const deleted = await deleteVerified(client, db, canonicalKey, eligible);
+  const deleted = await deleteVerified(client, db, canonicalKey, eligible, reviewedMatches);
   console.log(`Deleted ${deleted} backed-up entities`);
 }
 

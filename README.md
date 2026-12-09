@@ -125,6 +125,11 @@ route or a downstream detail page are reported and retained. Running without
 `--dryrun` verifies the saved backups, rechecks eligibility in a transaction,
 and deletes the verified legacy records by list and document ID.
 
+Reviewed exceptions live in `commands/data/props-cleanup/<canonical-page>.json`.
+Each entry lists the SHA-256 hash of the legacy document ID, detail page, legacy key, canonical key,
+and optional variant name. The command still checks for a unique target and
+the relevant prop or variant before marking a reviewed row eligible.
+
 ### Wikipedia / Embeddings
 
 ```bash
