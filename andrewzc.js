@@ -28,6 +28,7 @@ const COMMANDS = {
   // ── Props ────────────────────────────────────────────────────────────────────
   "props update":         { args: "<list> <file.json> [--dryrun]",       desc: "Set props on entities from a JSON file" },
   "props merge":          { args: "<main-list> <detail-list> [--dryrun]", desc: "Merge a detail list into props of a main list" },
+  "props cleanup":        { args: "<canonical-page> [--dryrun]",           desc: "Back up legacy detail-list entities and delete verified duplicates" },
   "props update-schema":  { args: "<list>",                              desc: "Introspect props and write schema to page document" },
   "props delete":         { args: "<list> <prop>",                       desc: "Delete a prop from all entities and page schema" },
   "props rename":         { args: "<list> <old> <new>",                  desc: "Rename a prop on all entities and page schema" },

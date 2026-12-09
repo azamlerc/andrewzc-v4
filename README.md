@@ -99,6 +99,7 @@ compatible, URL-decoded links compared, props deep-merged).
 ```bash
 node andrewzc.js props update <list> <file.json> [--dryrun]
 node andrewzc.js props merge <main-list> <detail-list> [--dryrun]
+node andrewzc.js props cleanup <canonical-page> [--dryrun]
 node andrewzc.js props update-schema <list>
 node andrewzc.js props delete <list> <prop>
 node andrewzc.js props rename <list> <old-prop> <new-prop>
@@ -109,6 +110,20 @@ node andrewzc.js props make-numeric <list> <prop>
 `props merge` merges a detail list (e.g. `metro-prices`) into props of a main list (e.g. `metros`).
 `props rename` supports dot notation: `props rename countries left-to-right.prefix left-to-right.year`.
 `props make-numeric` handles `$`, `K`, and `M` suffixes.
+
+Run `node andrewzc.js props cleanup stations --dryrun` to preview a cleanup.
+The command finds direct `propertyOf` pages and writes their complete legacy
+documents to `backup/stations/<run>/<detail-page>.json` in the current directory,
+one MongoDB Extended JSON document per line. Each run uses a separate directory.
+The files can be read by `mongoimport` for the `entities` collection. Dry runs
+write backups and report eligibility without writing to MongoDB.
+
+Deletion requires a unique canonical match with the relevant page prop. The
+command checks the legacy key, the canonical page’s key rules, names, city or
+reference, and links. Missing or ambiguous matches and records still used by a
+route or a downstream detail page are reported and retained. Running without
+`--dryrun` verifies the saved backups, rechecks eligibility in a transaction,
+and deletes the verified legacy records by list and document ID.
 
 ### Wikipedia / Embeddings
 
