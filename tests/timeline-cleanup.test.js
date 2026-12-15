@@ -358,3 +358,171 @@ test('top trip flags omit transit-only countries while retaining destinations an
   nodes.push({key:'belgium',countries:['BE']});
   assert.deepEqual(destinationCountries({countries:['BE'],childKeys:['crl','belgium']},nodes),['BE']);
 });
+
+test('arrival flights nest under the next matching home without changing destination flags or double-counting',async()=>{
+  const {nestArrivalFlights}=await import('../timeline/cleanup.js');
+  const make=(key,date,extra={})=>({key,kind:'stay',observedFirst:date+'T12:00:00Z',observedLast:date+'T13:00:00Z',firstLocalDate:date,lastLocalDate:date,childKeys:[],parentKey:null,level:'top',photoCount:20,...extra});
+  const flight=make('flight','2025-07-05',{kind:'transit',activity:'transition',modes:['flight'],countries:['FR'],photoCount:10,fromHome:{key:'brussels'},toHome:{key:'new-york'}});
+  const home=make('ny','2025-07-06',{activity:'home',name:'New York',home:{key:'new-york'},countries:['US'],coreCountries:['US']});
+  const nodes=[flight,home],top=[...nodes];
+  assert.deepEqual(nestArrivalFlights(nodes,top),['flight']);assert.deepEqual(top,[home]);assert.equal(flight.parentKey,'ny');assert.equal(flight.level,'nested');
+  assert.equal(home.name,'New York');assert.deepEqual(home.countries,['US']);assert.deepEqual(home.coreCountries,['US']);assert.equal(home.photoCount,30);assert.equal(home.firstLocalDate,'2025-07-05');assert.deepEqual(home.childKeys,['flight']);
+  const saved=JSON.stringify(nodes);assert.deepEqual(nestArrivalFlights(nodes,top),[]);assert.equal(JSON.stringify(nodes),saved);
+});
+
+test('arrival flights respect home groups, overnight airport stops and intervening destination visits',async()=>{
+  const {nestArrivalFlights}=await import('../timeline/cleanup.js');
+  const flight={key:'arn',kind:'transit',activity:'travel',modes:['flight'],fromHome:{key:'ny'},toHome:{key:'brussels'},observedFirst:'2026-08-12',observedLast:'2026-08-13',firstLocalDate:'2026-08-12',lastLocalDate:'2026-08-13',childKeys:['airport'],photoCount:128};
+  const home={key:'group',kind:'stay',activity:'home',homes:[{key:'guise'},{key:'brussels'}],observedFirst:'2026-08-14',observedLast:'2026-08-30',childKeys:[],photoCount:200,countries:['FR','BE']};
+  let nodes=structuredClone([flight,home]);let top=[...nodes];assert.equal(nestArrivalFlights(nodes,top).length,1);assert.equal(nodes[0].childKeys[0],'airport');assert.deepEqual(nodes[1].countries,['FR','BE']);
+  const paris={key:'paris',kind:'trip',observedFirst:'2026-08-13',observedLast:'2026-08-16',childKeys:[]};
+  nodes=structuredClone([flight,paris,home]);top=[...nodes];assert.deepEqual(nestArrivalFlights(nodes,top),[]);
+  nodes=structuredClone([flight,home]);nodes[1].homes=[{key:'paris'}];assert.deepEqual(nestArrivalFlights(nodes,[...nodes]),[]);
+  nodes=structuredClone([flight,home]);nodes[1].observedFirst='2026-10-01';assert.deepEqual(nestArrivalFlights(nodes,[...nodes]),[]);
+  nodes=structuredClone([flight,home]);assert.throws(()=>nestArrivalFlights(nodes,[...nodes],[{key:'group',reviewStatus:'reviewed'}]),/protected/);
+});
+
+test('reviewed three-way partition separates home stays from a trip without changing evidence',()=>{
+  // Deliberately omit automatic Brussels home inference for this short period.
+  const input=[row('brussels','2022-09-03','2022-09-06'),row('paris','2022-09-07','2022-09-14'),row('brussels','2022-09-15','2022-09-18')];
+  const decisions=[{_id:'leave',kind:'trip-split',reviewStatus:'reviewed',splitAt:'2022-09-07T12:00:00Z',parts:[{name:'Brussels',home:{key:'brussels'},countries:['BE']},{name:'Away',countries:['FR']}]},
+    {_id:'return',kind:'trip-split',reviewStatus:'reviewed',splitAt:'2022-09-15T12:00:00Z',parts:[{name:'Away',countries:['FR']},{name:'Brussels',home:{key:'brussels'},countries:['BE']}]}];
+  const result=buildHierarchy(input,{places,homes,metadata:decisions});const roots=result.spans.filter(x=>x.level==='top');
+  assert.deepEqual(roots.map(x=>x.category),['home','trips','home']);assert.deepEqual(roots.map(x=>x.name),['At home: Brussels','Away','At home: Brussels']);
+  assert.equal(roots.reduce((n,x)=>n+x.photoCount,0),300);assert.equal(result.spans.filter(x=>x.kind==='destination').length,3);
+  assert.deepEqual(roots[0].home,{list:'homes',key:'brussels'});assert.deepEqual(roots[2].coreCountries,['BE']);
+  assert.throws(()=>buildHierarchy(input,{places,homes,metadata:[{...decisions[0],parts:[{home:{key:'missing'}},{}]}]}),/home identity/);
+});
+
+test('scoped airport corrections preserve source geography and real nearby visits',()=>{
+  const inputs=[row('paris','2022-06-15','2022-06-15',1,{location:{level:'region',country:'PT',name:'Estremadura'}}),row('paris','2022-06-16','2022-06-20')];
+  const before=buildHierarchy(inputs,{places,homes:[]});const connection=before.spans.find(x=>x.name==='Estremadura');
+  const review={_id:'lis',kind:'airport-visit',reviewStatus:'reviewed',spanKey:connection.key,code:'LIS',airport:{list:'airports',key:'lisbon'},reason:'Reviewed airport GPS'};
+  const after=buildHierarchy(inputs,{places,homes:[],metadata:[review]});const lis=after.spans.find(x=>x.key===connection.key);const trip=after.spans.find(x=>x.level==='top');
+  assert.equal(lis.name,'LIS');assert.equal(lis.role,'airport-connection');assert.equal(lis.photoCount,1);assert.equal(lis.location.name,'Estremadura');assert.deepEqual(trip.coreCountries,['FR']);
+  assert.equal(inputs[0].location.name,'Estremadura');
+  assert.throws(()=>buildHierarchy(inputs,{places,homes:[],metadata:[{...review,code:'Lisbon'}]}),/Invalid reviewed airport/);
+});
+
+test('reviewed coarse-location corrections also feed home inference without mutating raw batches',()=>{
+  const inputs=[row('brussels','2023-04-09','2023-04-21',14,{location:{level:'region',country:'BE',name:'Wrong region'}})];
+  const metadata=[{_id:'home-period',kind:'home-period',reviewStatus:'reviewed',place:{key:'brussels'},from:'2023-04-09',to:'2023-04-21'},
+    {_id:'correct',kind:'place-window',reviewStatus:'reviewed',windows:[{from:'2023-04-09',to:'2023-04-22',location:{level:'city',place:{list:'places',key:'brussels'},name:'Brussels',country:'BE'}}]}];
+  const result=buildHierarchy(inputs,{places,homes,metadata});const root=result.spans.find(x=>x.level==='top');
+  assert.equal(root.category,'home');assert.equal(root.home.key,'brussels');assert.equal(root.photoCount,14);assert.equal(root.firstLocalDate,'2023-04-09');assert.equal(root.lastLocalDate,'2023-04-21');assert.equal(inputs[0].location.name,'Wrong region');
+});
+
+test('reviewed home-base compaction keeps day trips and merges base observations',()=>{
+  const inputs=[row('brussels','2023-12-23','2023-12-25'),row('paris','2023-12-26'),row('brussels','2023-12-27')];
+  const metadata=[{_id:'name',kind:'trip-name',reviewStatus:'reviewed',name:'Brussels',firstLocalDate:'2023-12-23',lastLocalDate:'2023-12-27'},
+    {_id:'base',kind:'home-base',reviewStatus:'reviewed',home:{key:'brussels'},name:'Brussels',countries:['BE'],from:'2023-12-23',to:'2023-12-27'}];
+  const result=buildHierarchy(inputs,{places,homes,metadata});const root=result.spans.find(x=>x.level==='top');
+  assert.equal(root.category,'home');assert.deepEqual(root.coreCountries,['BE']);assert.equal(root.photoCount,300);
+  const base=result.spans.find(x=>x.kind==='destination'&&x.name==='Brussels');assert.equal(base.photoCount,200);assert.equal(base.lastLocalDate,'2023-12-27');
+  const day=result.spans.find(x=>x.tripType==='day-trip');assert.equal(day.name,'Paris');assert.equal(day.parentKey,root.key);assert.equal(day.childKeys.length,1);
+});
+
+test('single-photo pruning removes isolated evidence and empty wrappers, preserving protected and richer context',async()=>{
+  const {pruneSinglePhotoVisits}=await import('../timeline/cleanup.js');
+  const root={key:'r',kind:'stay',photoCount:11,childKeys:['one','many'],observedFirst:'2025-01-01',observedLast:'2025-01-02',firstLocalDate:'2025-01-01',lastLocalDate:'2025-01-02'};
+  const leaf=(key,n,date,extra={})=>({key,kind:'destination',photoCount:n,contextPhotoCount:n,childKeys:[],parentKey:'r',observedFirst:date,observedLast:date,firstLocalDate:date,lastLocalDate:date,...extra});
+  let nodes=[structuredClone(root),leaf('one',1,'2025-01-01'),leaf('many',10,'2025-01-02')],top=[nodes[0]];
+  assert.equal(pruneSinglePhotoVisits(nodes,top).length,1);assert.equal(top[0].photoCount,10);assert.equal(top[0].firstLocalDate,'2025-01-02');
+  const once=JSON.stringify(nodes);assert.equal(pruneSinglePhotoVisits(nodes,top).length,0);assert.equal(JSON.stringify(nodes),once);
+  nodes=[{...root,photoCount:1,childKeys:['one']},leaf('one',1,'2025-01-01')];top=[nodes[0]];pruneSinglePhotoVisits(nodes,top);assert.equal(top.length,0);assert.equal(nodes.length,0);
+  nodes=[structuredClone(root),leaf('one',1,'2025-01-01'),leaf('many',10,'2025-01-02')];top=[nodes[0]];assert.equal(pruneSinglePhotoVisits(nodes,top,[{key:'r',reviewStatus:'reviewed'}]).length,0);
+  nodes=[leaf('context',1,'2025-01-01',{contextPhotoCount:50,parentKey:null})];assert.equal(pruneSinglePhotoVisits(nodes,[]).length,0);
+});
+
+test('reviewed Paris/base access rule folds both arrival and departure but preserves longer visits',()=>{
+  const metadata=[{_id:'home',kind:'home-period',reviewStatus:'reviewed',place:{key:'dakar'},from:'2025-07-02',to:'2025-07-07'},
+    {_id:'access',kind:'base-access-travel',reviewStatus:'reviewed',home:{key:'dakar'},place:{key:'paris'},modes:['flight','car']}];
+  const inputs=[row('paris','2025-07-01'),row('dakar','2025-07-02','2025-07-07'),row('paris','2025-07-08')];
+  const result=buildHierarchy(inputs,{places,homes,metadata});const roots=result.spans.filter(x=>x.level==='top');
+  assert.equal(roots.length,1);assert.equal(roots[0].category,'home');assert.equal(roots[0].photoCount,300);assert.equal(roots[0].firstLocalDate,'2025-07-01');assert.equal(roots[0].lastLocalDate,'2025-07-08');
+  assert.deepEqual(result.spans.filter(x=>x.baseAccessReviewDecision).map(x=>x.name),['Arrival via Paris','Departure via Paris']);
+  const longer=buildHierarchy([row('paris','2025-06-29','2025-07-01'),...inputs.slice(1)],{places,homes,metadata});assert.ok(longer.spans.some(x=>x.level==='top'&&x.name==='Paris'));
+});
+
+test('Paris access between New York and Brussels uses the European home in both directions, including compacted bases',()=>{
+  const inputs=[row('new-york-city','2026-01-01','2026-01-02'),row('paris','2026-01-03'),row('brussels','2026-01-04','2026-01-05'),row('paris','2026-01-06'),row('new-york-city','2026-01-07','2026-01-08')];
+  const rule={_id:'access',kind:'base-access-travel',reviewStatus:'reviewed',home:{key:'brussels'},oppositeHome:{key:'new-york'},place:{key:'paris'},modes:['flight','train']};
+  for(const compact of [false,true]){
+    const metadata=[rule,...(compact?[{_id:'base',kind:'home-base',reviewStatus:'reviewed',home:{key:'brussels'},name:'Brussels',countries:['BE'],from:'2026-01-03',to:'2026-01-06'}]:[])];
+    const result=buildHierarchy(inputs,{places,homes,metadata});const access=result.spans.filter(x=>x.baseAccessReviewDecision);
+    assert.equal(access.length,2);assert.deepEqual(access.map(x=>x.name),['Arrival via Paris','Departure via Paris']);
+    const base=result.spans.find(x=>x.key===access[0].parentKey);assert.equal(base.key,access[1].parentKey);assert.equal(base.home.key,'brussels');assert.deepEqual(base.coreCountries||base.countries,['BE']);
+    assert.equal(base.firstLocalDate,'2026-01-03');assert.equal(base.lastLocalDate,'2026-01-06');assert.ok(access.every(x=>x.tripType===null));
+  }
+  const domestic=buildHierarchy(inputs.slice(1,4).concat(row('brussels','2026-01-07','2026-01-08')),{places,homes,metadata:[{...rule,_id:'old-access',oppositeHome:undefined},{...rule,supersedes:'old-access'}]});
+  assert.equal(domestic.spans.filter(x=>x.baseAccessReviewDecision).length,0);
+});
+
+test('reviewed business envelope flattens home, trip and connection wrappers without losing observations',()=>{
+  const inputs=[row('new-york-city','2026-08-14','2026-08-15',46),row('paris','2026-08-16','2026-08-18',168,{location:{level:'city',name:'Baltimore',country:'US',place:{list:'places',key:'baltimore'}}}),row('new-york-city','2026-08-23','2026-08-25',29)];
+  const before=buildHierarchy(inputs,{places,homes});const root=before.spans.find(x=>x.level==='top');
+  const rule={_id:'business-envelope',kind:'trip-envelope',reviewStatus:'reviewed',spanKey:root.key,name:'New York & Baltimore',purpose:'business',countries:['US'],reason:'Primary purpose was work'};
+  const after=buildHierarchy(inputs,{places,homes,metadata:[rule]});const result=after.spans.find(x=>x.key===root.key);
+  assert.equal(result.category,'work');assert.equal(result.activity,'trip');assert.equal(result.home,null);assert.equal(result.name,rule.name);
+  const leaves=after.spans.filter(x=>x.parentKey===result.key);assert.ok(leaves.length>=3);assert.ok(leaves.every(x=>x.childKeys.length===0&&x.purpose==='business'));
+  assert.equal(result.photoCount,243);assert.deepEqual(result.coreCountries,['US']);
+  assert.deepEqual(leaves.map(x=>x.key).sort(),before.spans.filter(x=>!x.childKeys.length&&x.kind==='destination').map(x=>x.key).sort());
+  assert.throws(()=>buildHierarchy(inputs,{places,homes,metadata:[rule],spans:[{...root,reviewStatus:'reviewed'}]}),/protected/);
+});
+
+test('back-to-back country splits follow chronological boundaries regardless of metadata order',()=>{
+  const inputs=[row('valletta','2022-08-01','2022-08-03'),row('tirana','2022-08-04','2022-08-06'),row('pristina','2022-08-07','2022-08-09')];
+  const a={_id:'split-a',kind:'trip-split',reviewStatus:'reviewed',splitAt:'2022-08-04T12:00:00Z',parts:[{name:'Malta',countries:['MT']},{name:'Albania',countries:['AL']}]};
+  const b={_id:'split-b',kind:'trip-split',reviewStatus:'reviewed',splitAt:'2022-08-07T12:00:00Z',parts:[{name:'Albania',countries:['AL']},{name:'Kosovo',countries:['XK']}]};
+  a.parts[0].modes=['car'];
+  const build=metadata=>buildHierarchy(inputs,{places,homes,metadata});
+  assert.deepEqual(build([b,a]).spans,build([a,b]).spans);
+  const roots=build([b,a]).spans.filter(x=>x.level==='top');assert.deepEqual(roots.map(x=>x.name),['Malta','Albania','Kosovo']);assert.deepEqual(roots[0].modes,['car']);assert.equal(roots.reduce((n,x)=>n+x.photoCount,0),300);
+});
+
+test('reviewed split revisions retain history while combining only the requested trip',()=>{
+  const inputs=[row('valletta','2022-08-01','2022-08-03'),row('tirana','2022-08-04','2022-08-06'),row('pristina','2022-08-07','2022-08-09')];
+  const old=[{_id:'a',kind:'trip-split',reviewStatus:'reviewed',splitAt:'2022-08-04T12:00:00Z',parts:[{name:'Malta'},{name:'Albania'}]},
+    {_id:'b',kind:'trip-split',reviewStatus:'reviewed',splitAt:'2022-08-07T12:00:00Z',parts:[{name:'Albania'},{name:'Kosovo'}]}];
+  const revised={...old[0],_id:'revision',supersedes:['a','b'],parts:[{name:'Malta'},{name:'Balkans',countries:['AL','XK']}]};
+  const result=buildHierarchy(inputs,{places,homes,metadata:[...old,revised]});
+  const roots=result.spans.filter(x=>x.level==='top');assert.deepEqual(roots.map(x=>x.name),['Malta','Balkans']);assert.equal(roots[1].childKeys.length,2);
+  assert.equal(roots.reduce((n,x)=>n+x.photoCount,0),300);assert.equal(old.length,2);
+});
+
+test('reviewed batch subsets replace broad borrowed evidence and remain stable on regeneration',()=>{
+  const broad=row('valletta','2001-08-13','2001-09-06',100),subset=row('valletta','2001-08-19','2001-08-25',20);
+  const source={state:{activeGeneration:'g'},batches:[broad],spans:[],metadata:[{_id:'config:timeline'}],places,homes,tripPages:[]};
+  const decisions=[{_id:'exclude',kind:'batch-exclusion',reviewStatus:'reviewed',batchKey:broad.key,reason:'Borrowed photos outside confirmed visit'},
+    {_id:'subset',kind:'batch-subset-evidence',reviewStatus:'reviewed',batches:[subset]}];
+  const plan=buildCleanupPlan(source,{},[],decisions);assert.equal(plan.newBatches.length,1);assert.equal(plan.newBatches[0].photoCount,20);assert.equal(plan.retireBatches[0].recordStatus,'noise');
+  assert.equal(plan.desiredSpans.find(x=>x.level==='top').firstLocalDate,'2001-08-19');assert.equal(broad.photoCount,100);
+  const next={...source,batches:plan.newBatches,spans:plan.desiredSpans,metadata:[{_id:'config:timeline',cleanupPolicy:plan.policy},...plan.writeMetadata]};
+  assert.equal(buildCleanupPlan(next).noChanges,true);
+});
+
+test('reported visit bounds extend the displayed envelope without inventing photo dates',()=>{
+  const inputs=[row('valletta','2001-08-19','2001-08-25')];const initial=buildHierarchy(inputs,{places,homes}),root=initial.spans.find(x=>x.level==='top');
+  const review={_id:'reported',kind:'trip-bounds',reviewStatus:'reviewed',spanKey:root.key,from:'2001-08-19',to:'2001-08-28'};
+  const result=buildHierarchy(inputs,{places,homes,metadata:[review]}).spans.find(x=>x.key===root.key);
+  assert.equal(result.lastLocalDate,'2001-08-28');assert.equal(result.observedLast,root.observedLast);assert.equal(result.boundaryStatus,'user-reported');
+  assert.throws(()=>buildHierarchy(inputs,{places,homes,metadata:[{...review,from:'2001-08-20'}]}),/contain/);
+});
+
+test('reported honeymoon is approximate with an exact memory anchor and no invented photos',()=>{
+  const review={_id:'honeymoon',kind:'reported-trip',reviewStatus:'reviewed',name:'Honeymoon',from:'2000-12-15',to:'2001-01-10',countries:['NC','VU'],itinerary:[{country:'NC'},{country:'VU'},{country:'NC'}],anchors:[{key:'christmas',name:'Tanna',country:'VU',level:'island',date:'2000-12-25'}]};
+  const build=r=>buildHierarchy([],{places,homes,metadata:[r]});const result=build(review),root=result.spans.find(x=>x.level==='top'),anchor=result.spans.find(x=>x.parentKey===root.key);
+  assert.equal(root.category,'trips');assert.equal(root.boundaryStatus,'approximate');assert.equal(root.photoCount,0);assert.deepEqual(root.coreCountries,['NC','VU']);
+  assert.equal(anchor.firstLocalDate,'2000-12-25');assert.equal(anchor.boundaryStatus,'user-reported');assert.equal(anchor.photoCount,0);
+  assert.equal(build({...review,from:'2000-12-12'}).spans.find(x=>x.level==='top').key,root.key);
+  assert.throws(()=>build({...review,to:'2000-12-20'}),/anchor outside/);
+});
+
+test('reviewed home-base can flatten local episodes while keeping suburb labels and an excursion',()=>{
+  const inputs=[row('brussels','2004-01-01'),row('mons','2004-01-02'),row('paris','2004-01-03'),row('brussels','2004-01-04')];
+  const localPlaces=places.map(x=>x.key==='paris'?{...x,country:'BE'}:x);inputs[2].location.country='BE';
+  const review={_id:'local-base',kind:'home-base',reviewStatus:'reviewed',home:{key:'brussels'},name:'Brussels',countries:['BE'],from:'2004-01-01',to:'2004-01-04',flattenLocalEpisodes:true,basePlaceKeys:['brussels','mons']};
+  const result=buildHierarchy(inputs,{places:localPlaces,homes,metadata:[review]});const root=result.spans.find(x=>x.level==='top');
+  assert.equal(root.category,'home');const suburb=result.spans.find(x=>x.name==='Mons');assert.equal(suburb.parentKey,root.key);assert.equal(suburb.role,'at-home');assert.equal(suburb.tripType,null);
+  assert.ok(result.spans.some(x=>x.name==='Paris'&&x.tripType==='day-trip'&&x.parentKey===root.key));
+});
