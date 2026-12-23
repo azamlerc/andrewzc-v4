@@ -29,7 +29,7 @@
 //   node andrewzc.js photos import-album urinals --resume
 //   node andrewzc.js photos import-album urinals import-progress/urinals.json --originals import-progress/urinals-originals
 
-import { readFileSync, writeFileSync, existsSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, renameSync } from "fs";
 import { execSync } from "child_process";
 import { MongoClient } from "mongodb";
 import * as readline from "readline";
@@ -37,6 +37,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { insertEntity } from "../database.js";
 import { countryCodeToFlagEmoji } from "../utilities.js";
+import { uploadAlbumBatches } from "./album-upload-batches.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROGRESS_DIR = join(__dirname, "../import-progress");
@@ -166,7 +167,9 @@ function loadProgress(progressFile) {
 }
 
 function saveProgress(progressFile, progress) {
-  writeFileSync(progressFile, JSON.stringify(progress, null, 2));
+  const tempFile = `${progressFile}.${process.pid}.tmp`;
+  writeFileSync(tempFile, JSON.stringify(progress, null, 2));
+  renameSync(tempFile, progressFile);
 }
 
 // ── Auth & API ────────────────────────────────────────────────────────────────
@@ -226,11 +229,12 @@ async function convertHeicIfNeeded(filePath) {
   return { path: outPath, temp: true };
 }
 
-async function uploadClusterPhotos(list, key, cluster, cookie, originalsDir) {
+async function uploadClusterPhotos(list, key, cluster, cookie, originalsDir, checkpoint, save) {
   const { default: sharp } = await import("sharp");
 
   // For each photo, prefer: originals folder (full-res) > path (local original) > derivative (preview)
   const available = cluster.map(p => {
+    const captureDate = (p.date || p.date_original || "").slice(0, 10);
     if (originalsDir) {
       // Try original_filename and filename with all known suffix variants
       // (Photos drag-export: HEIC → .jpeg, JPEG → .JPG)
@@ -241,59 +245,45 @@ async function uploadClusterPhotos(list, key, cluster, cookie, originalsDir) {
       for (const base of bases) {
         for (const suffix of suffixes) {
           const candidate = join(originalsDir, `${base}${suffix}`);
-          if (existsSync(candidate)) return candidate;
+          if (existsSync(candidate)) return { id: p.uuid, filePath: candidate, captureDate };
         }
       }
     }
-    return p.path || p.path_derivatives?.[0];
-  }).filter(Boolean);
+    return { id: p.uuid, filePath: p.path || p.path_derivatives?.[0], captureDate };
+  }).filter(photo => photo.filePath);
 
-  if (available.length === 0) {
+  if (available.length === 0 && !checkpoint.pending?.length) {
     console.log("  ⚠ No local file paths available for upload");
     return;
   }
 
-  console.log(`  Allocating ${available.length} upload slot(s)…`);
-  const presigned = await apiRequest(
-    `/entities/${encodeURIComponent(list)}/${encodeURIComponent(key)}/images/presign`,
-    { method: "POST", cookie, body: { count: available.length } }
-  );
-  const uploads = presigned?.uploads || [];
-
-  let uploaded = 0;
-  for (let i = 0; i < available.length; i++) {
-    const filePath = available[i];
-    const upload   = uploads[i];
-    console.log(`  Uploading ${upload.filename}…`);
-
-    let decodePath = filePath, temp = false;
-    try {
-      ({ path: decodePath, temp } = await convertHeicIfNeeded(filePath));
-      const image = sharp(decodePath).rotate();
-      const originalBuffer = await image.clone().jpeg({ quality: 90, mozjpeg: true }).toBuffer();
-      const thumbBuffer    = await image.clone()
-        .resize(600, 600, { fit: "cover", position: "centre" })
-        .jpeg({ quality: 85, mozjpeg: true })
-        .toBuffer();
-
-      await putToS3(upload.originalUploadUrl, originalBuffer);
-      await putToS3(upload.thumbUploadUrl, thumbBuffer);
-      uploaded++;
-    } catch (err) {
-      console.log(`  ⚠ Skipping ${upload.filename}: ${err.message.split("\n")[0]}`);
-    } finally {
-      if (temp) {
-        const { unlink } = await import("fs/promises");
-        await unlink(decodePath).catch(() => {});
+  const endpoint = `/entities/${encodeURIComponent(list)}/${encodeURIComponent(key)}/images`;
+  const uploaded = await uploadAlbumBatches(available, checkpoint, {
+    async presign(count) {
+      console.log(`  Allocating ${count} upload slot(s)…`);
+      return (await apiRequest(`${endpoint}/presign`, { method: "POST", cookie, body: { count } })).uploads;
+    },
+    async upload({ filePath }, slot) {
+      console.log(`  Uploading ${slot.filename}…`);
+      const { path: decodePath, temp } = await convertHeicIfNeeded(filePath);
+      try {
+        const image = sharp(decodePath).rotate();
+        const original = await image.clone().jpeg({ quality: 90, mozjpeg: true }).toBuffer();
+        const thumb = await image.clone().resize(600, 600, { fit: "cover", position: "centre" })
+          .jpeg({ quality: 85, mozjpeg: true }).toBuffer();
+        await putToS3(slot.originalUploadUrl, original);
+        await putToS3(slot.thumbUploadUrl, thumb);
+      } finally {
+        if (temp) {
+          const { unlink } = await import("fs/promises");
+          await unlink(decodePath).catch(() => {});
+        }
       }
-    }
-  }
-
-  await apiRequest(
-    `/entities/${encodeURIComponent(list)}/${encodeURIComponent(key)}/images/complete`,
-    { method: "POST", cookie, body: { filenames: uploads.map(u => u.filename) } }
-  );
-
+    },
+    complete: body => apiRequest(`${endpoint}/complete`, { method: "POST", cookie, body }),
+    save,
+    onError: (slot, error) => console.log(`  ⚠ Skipping ${slot.filename}: ${error.message.split("\n")[0]}`),
+  });
   console.log(`  ✓ Uploaded ${uploaded}/${available.length} photo(s)`);
 }
 
@@ -367,6 +357,7 @@ export async function run([list, ...rest], _opts) {
 
   // Load progress
   const progress = loadProgress(progressFile);
+  progress.uploads ??= {};
   if (resume && (progress.done.length + progress.skipped.length) > 0) {
     console.log(`Resuming: ${progress.done.length} done, ${progress.skipped.length} skipped previously\n`);
   }
@@ -392,6 +383,28 @@ export async function run([list, ...rest], _opts) {
 
       // Skip already processed
       if (progress.done.includes(fp) || progress.skipped.includes(fp)) continue;
+
+      const checkpoint = progress.uploads[fp];
+      if (checkpoint) {
+        if (checkpoint.list !== list) throw new Error("This unfinished cluster belongs to another list.");
+        console.log(`\n[${i + 1}/${clusters.length}] Resuming ${list}/${checkpoint.key}…`);
+        cookie ??= await login();
+        await completeCluster(checkpoint);
+        continue;
+      }
+
+      async function completeCluster(checkpoint) {
+        await uploadClusterPhotos(list, checkpoint.key, cluster, cookie, originalsDir, checkpoint,
+          () => saveProgress(progressFile, progress));
+        progress.done.push(fp);
+        delete progress.uploads[fp];
+        saveProgress(progressFile, progress);
+        created++;
+
+        // Opening the editor should never affect whether an upload is checkpointed.
+        const editUrl = `${EDIT_BASE}?list=${encodeURIComponent(list)}&key=${encodeURIComponent(checkpoint.key)}`;
+        execSync(`open "${editUrl}"`);
+      }
 
       const lat = anchor.latitude;
       const lon = anchor.longitude;
@@ -490,16 +503,9 @@ export async function run([list, ...rest], _opts) {
         console.log(`  ✓ Created entity ${list}/${chosenKey}`);
       }
 
-      // Upload photos
-      await uploadClusterPhotos(list, chosenKey, cluster, cookie, originalsDir);
-
-      // Open edit page to review
-      const editUrl = `${EDIT_BASE}?list=${encodeURIComponent(list)}&key=${encodeURIComponent(chosenKey)}`;
-      execSync(`open "${editUrl}"`);
-
-      progress.done.push(fp);
+      progress.uploads[fp] = { list, key: chosenKey, completed: [] };
       saveProgress(progressFile, progress);
-      created++;
+      await completeCluster(progress.uploads[fp]);
     }
   } finally {
     rl.close();

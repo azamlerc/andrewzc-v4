@@ -181,6 +181,14 @@ export async function run([list, key, ...patterns], _opts) {
     process.exit(1);
   }
 
+  let photoDates = [];
+  try {
+    const { stdout } = await execFileAsync("exiftool", ["-j", "-DateTimeOriginal", "-d", "%Y-%m-%d", ...files]);
+    photoDates = JSON.parse(stdout).map(photo => photo.DateTimeOriginal).filter(Boolean);
+  } catch (error) {
+    if (error.code !== "ENOENT") console.warn("Could not read capture dates. Uploading without dates.");
+  }
+
   console.log(`Logging into ${API_BASE} …`);
   const cookie = await login();
 
@@ -210,7 +218,7 @@ export async function run([list, key, ...patterns], _opts) {
   await api(`/entities/${encodeURIComponent(list)}/${encodeURIComponent(key)}/images/complete`, {
     method: "POST",
     cookie,
-    body: { filenames: uploads.map(upload => upload.filename) },
+    body: { filenames: uploads.map(upload => upload.filename), photoDates },
   });
 
   console.log(`Uploaded ${uploads.length} image(s) to ${list}/${key}.`);
