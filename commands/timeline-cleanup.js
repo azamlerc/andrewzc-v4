@@ -69,7 +69,14 @@ export function buildCleanupPlan(source, overrides = {}, extraBusiness = [], dec
     : row.location.country === review.country && row.firstLocalDate <= review.through
       && !review.allowedYears.includes(Number(row.firstLocalDate.slice(0,4)))) || visitExclusions.get(row.key);
   const excluded = source.batches.filter(row => exclusionFor(row));
-  const cleaned = cleanNoise(source.batches.filter(row => !excluded.includes(row)), policy);
+  // Reviewed, source-backed subsets replace borrowed portions of broad batches.
+  // Store the subset as derived evidence; original caches remain unchanged.
+  const supplements = [...new Map([...source.metadata,...decisions]
+    .filter(row=>row.kind==='batch-subset-evidence'&&row.reviewStatus==='reviewed')
+    .flatMap(row=>row.batches||[]).map(row=>[row.key,row])).values()];
+  const eligible = source.batches.filter(row=>!excluded.includes(row));
+  for(const row of supplements)if(!eligible.some(existing=>existing.key===row.key||existing.originalBatchKeys?.includes(row.key)))eligible.push(row);
+  const cleaned = cleanNoise(eligible, policy);
   for (const row of excluded) {
     if (row.reviewStatus === 'reviewed') throw new Error('Cannot exclude a protected batch automatically');
     const review = exclusionFor(row);

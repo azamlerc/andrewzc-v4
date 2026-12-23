@@ -502,10 +502,91 @@ export function destinationCountries(root, nodes) {
     .filter(code=>!transit.has(code)||destinations.has(code));
 }
 
+// Arrival flights belong to the destination stay's envelope. Match the next
+// episode by its home identity, never an airport name or a shared country.
+export function nestArrivalFlights(nodes, top, existingSpans = [], maxGapDays = 14) {
+  const ordered=[...top].sort((a,b)=>first(a)-first(b)||a.key.localeCompare(b.key));
+  const moved=[];
+  for(let i=0;i<ordered.length;i++) {
+    const flight=ordered[i], target=ordered[i+1];
+    const isFlight=(flight.kind==='transit'||flight.activity==='travel'||flight.activity==='transition')
+      && flight.modes?.some(mode=>['flight','plane','air'].includes(mode));
+    if(!isFlight || !flight.fromHome?.key || !flight.toHome?.key || !target)continue;
+    const targetHomes=[target.home,...(target.homes||[])].filter(Boolean);
+    if(target.kind!=='stay'||!targetHomes.some(home=>home.key===flight.toHome.key)
+      || first(target)<first(flight)||first(target)-last(flight)>maxGapDays*DAY)continue;
+    if([flight,target].some(row=>existingSpans.some(old=>old.key===row.key&&old.reviewStatus==='reviewed')))
+      throw new Error('Arrival flight would change a protected reviewed span');
+    flight.parentKey=target.key;flight.level='nested';delete flight.category;
+    flight.arrivalHomeKey=target.key;
+    target.childKeys=[flight.key,...target.childKeys.filter(key=>key!==flight.key)]
+      .sort((a,b)=>first(nodes.find(row=>row.key===a))-first(nodes.find(row=>row.key===b)));
+    target.arrivalFlightKeys=[...(target.arrivalFlightKeys||[]),flight.key];
+    target.photoCount+=flight.photoCount;
+    if(target.contextPhotoCount!=null)target.contextPhotoCount+=flight.contextPhotoCount??flight.photoCount;
+    if(first(flight)<first(target)){target.observedFirst=flight.observedFirst;target.firstLocalDate=flight.firstLocalDate;}
+    if(last(flight)>last(target)){target.observedLast=flight.observedLast;target.lastLocalDate=flight.lastLocalDate;}
+    // Destination title, country flags, purpose and home identities stay intact.
+    top.splice(top.indexOf(flight),1);moved.push(flight.key);
+  }
+  return moved;
+}
+
+// Hide isolated one-photo evidence after reviewed rewrites, so changing a
+// minor stop does not invalidate the stable keys used by those rewrites.
+export function pruneSinglePhotoVisits(nodes, top, existingSpans = []) {
+  const protectedKeys=new Set();
+  const protect=row=>{if(!row||protectedKeys.has(row.key))return;protectedKeys.add(row.key);for(const key of row.childKeys||[])protect(nodes.find(x=>x.key===key));};
+  for(const old of existingSpans.filter(row=>row.reviewStatus==='reviewed'))protect(nodes.find(row=>row.key===old.key));
+  const removed=[],lostCountries=new Map();
+  for(const row of [...nodes]) {
+    if(!nodes.includes(row)||row.kind!=='destination'||row.childKeys.length||row.photoCount!==1
+      || (row.contextPhotoCount??1)!==1||protectedKeys.has(row.key))continue;
+    removed.push(row);
+    const parent=nodes.find(x=>x.key===row.parentKey);
+    if(parent)parent.childKeys=parent.childKeys.filter(key=>key!==row.key);
+    nodes.splice(nodes.indexOf(row),1);
+    for(let ancestor=parent;ancestor;ancestor=nodes.find(x=>x.key===ancestor.parentKey)) {
+      ancestor.photoCount-=1;if(ancestor.contextPhotoCount!=null)ancestor.contextPhotoCount-=1;
+      if(!lostCountries.has(ancestor.key))lostCountries.set(ancestor.key,new Set());
+      for(const code of row.countries||[])lostCountries.get(ancestor.key).add(code);
+    }
+    let empty=parent;
+    while(empty&&!empty.childKeys.length&&empty.photoCount===0&&!protectedKeys.has(empty.key)) {
+      const above=nodes.find(x=>x.key===empty.parentKey);
+      if(above)above.childKeys=above.childKeys.filter(key=>key!==empty.key);
+      nodes.splice(nodes.indexOf(empty),1);if(top.includes(empty))top.splice(top.indexOf(empty),1);
+      removed.push(empty);empty=above;
+    }
+  }
+  // Recalculate affected envelope bounds without moving any child evidence.
+  const changed=new Set(removed.map(row=>row.parentKey));
+  let pending=[...changed];
+  while(pending.length){const key=pending.shift(),row=nodes.find(x=>x.key===key);if(!row||!row.childKeys.length)continue;
+    const children=row.childKeys.map(key=>nodes.find(x=>x.key===key));
+    const begin=children.reduce((a,b)=>time(a.contextFirst||a.observedFirst)<=time(b.contextFirst||b.observedFirst)?a:b);
+    const end=children.reduce((a,b)=>time(a.contextLast||a.observedLast)>=time(b.contextLast||b.observedLast)?a:b);
+    row.observedFirst=begin.contextFirst||begin.observedFirst;row.firstLocalDate=begin.contextFirstLocalDate||begin.firstLocalDate;
+    row.observedLast=end.contextLast||end.observedLast;row.lastLocalDate=end.contextLastLocalDate||end.lastLocalDate;
+    if(row.kind==='trip'&&row.homeBaseReviewDecision) {
+      const cityRows=children.filter(child=>child.location?.level==='city');
+      row.name=tripName(cityRows.length?cityRows:children);
+    }
+    if(row.parentKey)pending.push(row.parentKey);
+  }
+  const evidenceCountries=row=>row.childKeys.length?row.childKeys.flatMap(key=>evidenceCountries(nodes.find(x=>x.key===key))):row.countries||[];
+  for(const [key,lost] of lostCountries){const row=nodes.find(x=>x.key===key);if(!row||row.activity==='home')continue;
+    const retained=new Set(evidenceCountries(row));
+    row.coreCountries=(row.coreCountries||row.countries||[]).filter(code=>!lost.has(code)||retained.has(code));
+  }
+  return removed;
+}
+
 export function buildHierarchy(batches, { homes, places, tripPages = [], metadata = [], spans: existingSpans = [], businessEvidence = [], policy: overrides = {}, batchPolicy = DEFAULT_POLICY } = {}) {
   const policy = cleanupPolicy(overrides);
-  const { visits, nested } = nestReviewedExcursions(destinationVisits(relabelBatches(batches, metadata), policy, metadata), metadata);
-  const relationships = inferHomeRelationships(batches, homes, places, policy, batchPolicy, metadata);
+  const workingBatches = relabelBatches(batches, metadata);
+  const { visits, nested } = nestReviewedExcursions(destinationVisits(workingBatches, policy, metadata), metadata);
+  const relationships = inferHomeRelationships(workingBatches, homes, places, policy, batchPolicy, metadata);
   for (const visit of visits) {
     const reviews = metadata.filter(row => row.kind === 'visit-role' && row.reviewStatus === 'reviewed'
       && (row.place?.key ? row.place.key === visit.place?.key
@@ -517,6 +598,17 @@ export function buildHierarchy(batches, { homes, places, tripPages = [], metadat
       visit.role = reviews[0].role; visit.roleBasis = reviews[0].reason;
       visit.roleReviewDecision = reviews[0]._id;
     }
+  }
+  // Scoped airport evidence does not turn every visit to a nearby town into
+  // a connection (e.g. historic Egham home visits or a day exploring Modlin).
+  for(const review of metadata.filter(row=>row.kind==='airport-visit'&&row.reviewStatus==='reviewed')) {
+    const visit=[...visits,...nested].find(row=>row.key===review.spanKey);
+    if(!visit)continue;
+    if(visit.firstLocalDate!==visit.lastLocalDate || !/^[A-Z]{3}$/.test(review.code) || !review.airport?.key)
+      throw new Error('Invalid reviewed airport visit');
+    visit.originalName=visit.originalName||visit.name;visit.name=review.code;
+    visit.airport=review.airport;visit.role='airport-connection';visit.activity='travel';visit.modes=['flight'];
+    visit.roleBasis=review.reason;visit.airportReviewDecision=review._id;
   }
   // Airport villages (Hounslow, Haarlemmermeer) are shown as the airport's IATA code,
   // so they read as an airport rather than a town, and act as flight connections.
@@ -673,7 +765,11 @@ export function buildHierarchy(batches, { homes, places, tripPages = [], metadat
 
   // Back-to-back named trips need not be separated by a return home or a
   // photographic gap. A reviewed handoff partitions existing child evidence.
-  for (const review of metadata.filter(row => row.kind === 'trip-split' && row.reviewStatus === 'reviewed')) {
+  // Later reviewed partitions can replace earlier boundaries without deleting
+  // the original decisions or changing unrelated trips.
+  const splitReviews=[...new Map(metadata.filter(row=>row.kind==='trip-split'&&row.reviewStatus==='reviewed').map(row=>[row._id,row])).values()];
+  const supersededSplits=new Set(splitReviews.flatMap(row=>row.supersedes ? [row.supersedes].flat() : []));
+  for (const review of splitReviews.filter(row=>!supersededSplits.has(row._id)).sort((a,b)=>time(a.splitAt||0)-time(b.splitAt||0)||a._id.localeCompare(b._id))) {
     // A part of an earlier split can be split again (three back-to-back trips).
     // splitAt (an instant) survives regeneration; spanKey/splitBeforeKey do not.
     const at = review.splitAt ? time(review.splitAt) : null;
@@ -687,8 +783,18 @@ export function buildHierarchy(batches, { homes, places, tripPages = [], metadat
     for (const [i, group] of [children.slice(0, index), children.slice(index)].entries()) {
       const part = makeTrip(group, null, null), identity = review.parts[i];
       if (identity.name) part.name = identity.name;
+      // A reviewed partition can separate home time from an away trip without
+      // broadening a home's inferred period elsewhere in the collection.
+      if (identity.home) {
+        const mapping=resolveHomePlaces(homes,places,batchPolicy).find(row=>row.home.key===identity.home.key);
+        if(!mapping)throw new Error('Reviewed split home identity is unknown');
+        part.kind='stay';part.activity='home';part.home=mapping.home;part.place=mapping.place;
+        part.name=`At home: ${identity.name || mapping.name}`;part.tripType=null;part.modes=[];
+        part.homeSplitReviewDecision=review._id;
+      }
       part.tripPage = identity.tripPage || null;
       if (identity.countries) part.coreCountries = identity.countries;
+      if (identity.modes) part.modes = identity.modes;
       if (identity.role) part.role = identity.role; // e.g. a stopover on the way home
       part.tripSplitReviewDecision = review._id;
       if (i === 0) part.fromHome = parent.fromHome;
@@ -1018,6 +1124,179 @@ export function buildHierarchy(batches, { homes, places, tripPages = [], metadat
     node.kind = 'transit'; node.activity = 'travel'; node.modes = review.modes;
     node.tripType = null; node.name = review.name; node.travelReviewDecision = review._id;
   }
+  // A reviewed base stay can contain several previously separate episodes.
+  // Preserve named excursions, but merge repeated observations of the base.
+  for(const review of metadata.filter(row=>row.kind==='home-base'&&row.reviewStatus==='reviewed')) {
+    const mapping=resolveHomePlaces(homes,places,batchPolicy).find(row=>row.home.key===review.home?.key);
+    if(!mapping)throw new Error('Unknown reviewed home base');
+    const members=top.filter(row=>row.firstLocalDate>=review.from && row.lastLocalDate<=review.to)
+      .sort((a,b)=>first(a)-first(b));
+    if(!members.length)throw new Error('Reviewed home base has no episodes');
+    if(members.some(row=>existingSpans.some(old=>old.key===row.key&&old.reviewStatus==='reviewed')))
+      throw new Error('Home base would replace a protected span');
+    const group={...baseSpan('stay',members,review._id),name:`At home: ${review.name||mapping.name}`,
+      activity:'home',role:'at-home',home:mapping.home,place:mapping.place,
+      countries:review.countries||[],coreCountries:review.countries||[],homeBaseReviewDecision:review._id};
+    const children=[];
+    for(const member of members) {
+      top.splice(top.indexOf(member),1);
+      if(member.activity==='home'||nameKey(member.name.replace(/^At home:\s*/,''))===nameKey(review.name)
+        ||(review.flattenLocalEpisodes&&member.kind==='trip'&&member.countries?.length&&member.countries.every(code=>review.countries.includes(code)))) {
+        children.push(...member.childKeys.map(key=>nodes.find(row=>row.key===key)));
+        nodes.splice(nodes.indexOf(member),1);
+      } else children.push(member);
+    }
+    const anchors=children.filter(row=>row.kind==='destination'&&nameKey(row.name)===nameKey(review.name));
+    if(!anchors.length)throw new Error('Reviewed home base lacks destination evidence');
+    anchors.sort((a,b)=>first(a)-first(b));
+    const base={...anchors[0],...baseSpan('destination',anchors,review._id),name:review.name,
+      place:mapping.place,location:{level:'city',place:mapping.place,name:review.name,country:review.countries[0]},
+      consolidatedSpanKeys:anchors.flatMap(row=>row.consolidatedSpanKeys||[row.key]),parentKey:group.key};
+    for(const row of anchors)nodes.splice(nodes.indexOf(row),1);
+    const away=children.filter(row=>!anchors.includes(row));
+    const days=new Map();
+    for(const row of away) {
+      if(row.kind==='destination'&&review.basePlaceKeys?.includes(row.place?.key||row.location?.place?.key)) {
+        row.parentKey=group.key;row.role='at-home';row.tripType=null;group.childKeys.push(row.key);
+      } else if(row.kind==='destination'&&row.firstLocalDate===row.lastLocalDate) {
+        if(!days.has(row.firstLocalDate))days.set(row.firstLocalDate,[]);
+        days.get(row.firstLocalDate).push(row);
+      } else {row.parentKey=group.key;group.childKeys.push(row.key);}
+    }
+    for(const rows of days.values()) {
+      rows.sort((a,b)=>first(a)-first(b));
+      const cityRows=rows.filter(row=>row.location?.level==='city');
+      const day={...baseSpan('trip',rows,review._id),name:tripName(cityRows.length?cityRows:rows),
+        activity:'trip',tripType:'day-trip',tripTypeBasis:'reviewed-base-excursion',parentKey:group.key,
+        childKeys:rows.map(row=>row.key),homeBaseReviewDecision:review._id};
+      for(const row of rows)row.parentKey=day.key;
+      nodes.push(day);group.childKeys.push(day.key);
+    }
+    nodes.push(base,group);group.childKeys.push(base.key);
+    group.childKeys.sort((a,b)=>first(nodes.find(row=>row.key===a))-first(nodes.find(row=>row.key===b)));
+    top.push(group);
+    for(const row of nodes)row.level=row.kind==='home'?'relationship':row.kind==='destination'?'destination':row.parentKey?'nested':'top';
+  }
+  const accessReviews=[...new Map(metadata.filter(row=>row.kind==='base-access-travel'&&row.reviewStatus==='reviewed').map(row=>[row._id,row])).values()];
+  const activeAccessReviews=accessReviews.filter(row=>!accessReviews.some(other=>other.supersedes===row._id));
+  for(const review of activeAccessReviews) {
+    const ordered=[...top].sort((a,b)=>first(a)-first(b));
+    for(let i=0;i<ordered.length;i++) {
+      const visit=ordered[i];
+      if(!top.includes(visit)||visit.kind!=='trip'||visit.firstLocalDate!==visit.lastLocalDate)continue;
+      const destinations=visit.childKeys.map(key=>nodes.find(row=>row.key===key));
+      const cities=destinations.filter(row=>row.place?.key);
+      if(!cities.length||!cities.every(row=>row.place.key===review.place.key))continue;
+      const isHome=(row,key)=>row?.kind==='stay'&&[row.home,...(row.homes||[])].some(home=>home?.key===key);
+      const isBase=row=>isHome(row,review.home.key);
+      const next=ordered[i+1],previous=ordered[i-1];
+      const parent=isBase(next)&&(!review.oppositeHome||isHome(previous,review.oppositeHome.key))&&first(next)-last(visit)<=policy.observationGapDays*DAY?next
+        :isBase(previous)&&(!review.oppositeHome||isHome(next,review.oppositeHome.key))&&first(visit)-last(previous)<=policy.observationGapDays*DAY?previous:null;
+      if(!parent)continue;
+      if([visit,parent].some(row=>existingSpans.some(old=>old.key===row.key&&old.reviewStatus==='reviewed')))throw new Error('Base access would change protected span');
+      visit.kind='transit';visit.activity='travel';visit.tripType=null;visit.modes=review.modes;
+      visit.name=parent===next?'Arrival via Paris':'Departure via Paris';
+      visit.baseAccessReviewDecision=review._id;visit.parentKey=parent.key;visit.level='nested';delete visit.category;
+      parent.childKeys.push(visit.key);parent.photoCount+=visit.photoCount;
+      if(first(visit)<first(parent)){parent.observedFirst=visit.observedFirst;parent.firstLocalDate=visit.firstLocalDate;}
+      if(last(visit)>last(parent)){parent.observedLast=visit.observedLast;parent.lastLocalDate=visit.lastLocalDate;}
+      parent.childKeys.sort((a,b)=>first(nodes.find(row=>row.key===a))-first(nodes.find(row=>row.key===b)));
+      top.splice(top.indexOf(visit),1);
+    }
+  }
+  // A Paris day already contained at the boundary of a European home can
+  // likewise be access travel, without changing its parent's counts or flags.
+  for(const review of activeAccessReviews.filter(row=>row.oppositeHome)) {
+    const ordered=[...top].sort((a,b)=>first(a)-first(b));
+    const isHome=(row,key)=>row?.kind==='stay'&&[row.home,...(row.homes||[])].some(home=>home?.key===key);
+    for(let i=0;i<ordered.length;i++) {
+      const parent=ordered[i];if(!isHome(parent,review.home.key))continue;
+      for(const key of parent.childKeys){const visit=nodes.find(row=>row.key===key);
+        if(visit.kind!=='trip'||visit.firstLocalDate!==visit.lastLocalDate)continue;
+        const cities=visit.childKeys.map(key=>nodes.find(row=>row.key===key)).filter(row=>row.place?.key);
+        if(!cities.length||!cities.every(row=>row.place.key===review.place.key))continue;
+        const arrival=visit.firstLocalDate===parent.firstLocalDate&&isHome(ordered[i-1],review.oppositeHome.key);
+        const departure=visit.lastLocalDate===parent.lastLocalDate&&isHome(ordered[i+1],review.oppositeHome.key);
+        if(!arrival&&!departure)continue;
+        if([visit,parent].some(row=>existingSpans.some(old=>old.key===row.key&&old.reviewStatus==='reviewed')))throw new Error('Base access would change protected span');
+        visit.kind='transit';visit.activity='travel';visit.tripType=null;visit.modes=review.modes;
+        visit.name=arrival?'Arrival via Paris':'Departure via Paris';visit.baseAccessReviewDecision=review._id;
+      }
+    }
+  }
+  nestArrivalFlights(nodes,top,existingSpans,policy.observationGapDays);
+  // A reviewed primary-purpose trip may include brief stays at home. Flatten
+  // its observation leaves without discarding travel evidence or source batches.
+  for(const review of metadata.filter(row=>row.kind==='trip-envelope'&&row.reviewStatus==='reviewed')) {
+    const root=top.find(row=>row.key===review.spanKey);
+    if(!root)throw new Error('Reviewed trip envelope missing');
+    const subtree=[];
+    const collect=row=>{subtree.push(row);for(const key of row.childKeys)collect(nodes.find(child=>child.key===key));};
+    collect(root);
+    if(subtree.some(row=>row.reviewStatus==='reviewed'||existingSpans.some(old=>old.key===row.key&&old.reviewStatus==='reviewed')))
+      throw new Error('Trip envelope would change a protected span');
+    const leaves=[];
+    const flatten=(row,travel=[])=>{
+      const route=row.kind==='transit'?[...travel,{key:row.key,name:row.name,modes:row.modes}]:travel;
+      if(row.childKeys.length){for(const key of row.childKeys)flatten(nodes.find(child=>child.key===key),route);return;}
+      if(route.length){row.role='airport-connection';row.travelContext=route;}
+      const edit=review.visits?.find(edit=>edit.spanKey===row.key);
+      if(edit?.name)row.name=edit.name;
+      if(edit?.role)row.role=edit.role;
+      row.parentKey=root.key;row.level='destination';row.purpose=review.purpose;
+      row.purposeBasis=review.reason;row.tripEnvelopeReviewDecision=review._id;leaves.push(row);
+    };
+    for(const key of root.childKeys)flatten(nodes.find(row=>row.key===key));
+    for(const row of subtree)if(row!==root&&!leaves.includes(row))nodes.splice(nodes.indexOf(row),1);
+    root.consolidatedSpanKeys=subtree.filter(row=>row!==root&&!leaves.includes(row)).map(row=>row.key);
+    root.childKeys=leaves.sort((a,b)=>first(a)-first(b)||a.key.localeCompare(b.key)).map(row=>row.key);
+    root.kind='trip';root.activity='trip';root.role=null;root.home=null;root.homes=[];root.place=null;
+    root.name=review.name;root.purpose=review.purpose;root.purposeBasis=review.reason;
+    root.countries=review.countries;root.coreCountries=review.countries;root.tripType='longer-trip';
+    root.photoCount=leaves.reduce((sum,row)=>sum+row.photoCount,0);
+    root.tripEnvelopeReviewDecision=review._id;
+  }
+  const singlePhotoRemoved=metadata.some(row=>row.kind==='single-photo-visit-rule'&&row.reviewStatus==='reviewed')?pruneSinglePhotoVisits(nodes,top,existingSpans):[];
+  // Remembered travel dates can extend beyond dated photos. Keep observed
+  // instants intact; the displayed local-date envelope is explicitly reported.
+  for(const review of metadata.filter(row=>row.kind==='trip-bounds'&&row.reviewStatus==='reviewed')) {
+    const node=top.find(row=>row.key===review.spanKey);
+    if(!node||review.from>node.firstLocalDate||review.to<node.lastLocalDate||review.from>review.to)
+      throw new Error('Reported trip bounds must contain its dated observations');
+    if(existingSpans.some(row=>row.key===node.key&&row.reviewStatus==='reviewed'))throw new Error('Reported bounds would change a protected span');
+    node.firstLocalDate=review.from;node.lastLocalDate=review.to;node.boundaryStatus='user-reported';
+    node.reportedFirstLocalDate=review.from;node.reportedLastLocalDate=review.to;node.boundaryReviewDecision=review._id;
+  }
+  // A remembered trip with missing/misdated photos is independent of photo
+  // batches. Provisional plotting dates are explicitly approximate, never
+  // presented as photographic evidence. Stable keys allow later date refinement.
+  for(const review of metadata.filter(row=>row.kind==='reported-trip'&&row.reviewStatus==='reviewed')) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(review.from)||!/^\d{4}-\d{2}-\d{2}$/.test(review.to)||review.from>review.to)
+      throw new Error('Invalid reported trip dates');
+    const key=cleanupKey('trip',['reported',review._id]);
+    const root={_id:key,key,kind:'trip',level:'top',activity:'trip',name:review.name,
+      parentKey:null,childKeys:[],purpose:review.purpose||'personal',modes:[],
+      countries:review.countries,coreCountries:review.countries,photoCount:0,
+      observedFirst:`${review.from}T00:00:00.000Z`,observedLast:`${review.to}T23:59:59.999Z`,
+      firstLocalDate:review.from,lastLocalDate:review.to,boundaryStatus:'approximate',
+      boundaryBasis:'User-reported trip; provisional plotting bounds, no dated photo evidence',
+      evidenceType:'user-reported',itinerary:review.itinerary,notes:review.notes,
+      reviewStatus:'draft',recordStatus:'active',visibility:'private',generatedBy:'timeline-cleanup-v1',
+      reportedTripReviewDecision:review._id};
+    for(const anchor of review.anchors||[]) {
+      if(anchor.date<review.from||anchor.date>review.to)throw new Error('Reported trip anchor outside envelope');
+      const visitKey=cleanupKey('destination',['reported-anchor',review._id,anchor.key]);
+      const visit={_id:visitKey,key:visitKey,kind:'destination',level:'destination',parentKey:key,childKeys:[],
+        name:anchor.name,place:anchor.place||null,location:{level:anchor.level||'city',name:anchor.name,country:anchor.country,place:anchor.place||null},
+        countries:[anchor.country],photoCount:0,purpose:root.purpose,modes:[],
+        observedFirst:`${anchor.date}T12:00:00.000Z`,observedLast:`${anchor.date}T12:00:00.000Z`,
+        firstLocalDate:anchor.date,lastLocalDate:anchor.date,boundaryStatus:'user-reported',evidenceType:'user-reported',
+        reviewStatus:'draft',recordStatus:'active',visibility:'private',generatedBy:'timeline-cleanup-v1',
+        reportedTripReviewDecision:review._id};
+      nodes.push(visit);root.childKeys.push(visitKey);
+    }
+    nodes.push(root);top.push(root);
+  }
   for (const node of nodes) if (node.level === 'top' && node.kind === 'trip') node.coreCountries = destinationCountries(node,nodes);
   for (const node of nodes) if (node.level === 'top') node.category = topLevelCategory(node);
   const allKeys = new Set(nodes.map(row => row.key));
@@ -1027,7 +1306,7 @@ export function buildHierarchy(batches, { homes, places, tripPages = [], metadat
     for (const key of node.childKeys) if (!allKeys.has(key)) throw new Error('Missing child');
   }
   return { spans: nodes, conflicts, homeMappings: resolveHomePlaces(homes, places, batchPolicy),
-    summary: { destinations: nodes.filter(row => row.kind === 'destination').length, homeRelationships: relationships.length, topLevel: top.length,
+    summary: { hiddenSinglePhotoVisits: singlePhotoRemoved.filter(row=>row.kind==='destination').length, destinations: nodes.filter(row => row.kind === 'destination').length, homeRelationships: relationships.length, topLevel: top.length,
       trips: nodes.filter(row => row.kind === 'trip').length, homeStays: nodes.filter(row => row.kind === 'stay').length,
       transitions: nodes.filter(row => row.kind === 'transit').length, businessDestinations: nodes.filter(row => row.kind === 'destination' && row.purpose === 'business').length } };
 }

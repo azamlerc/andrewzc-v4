@@ -79,6 +79,10 @@ const COMMANDS = {
 
   "location backfill":    { args: "[list] [--dryrun]",       desc: "Fill missing GeoJSON locations from existing coords only" },
 
+  "projects gis-preview": { args: "SYSTEM=EXTRACT.osm.pbf [...]", desc: "Preview project end-station pins from local OpenStreetMap extracts" },
+  "projects routes":      { args: "[SYSTEM ...] [--apply] [--refresh] [--world]", desc: "Import missing metro/tram lines that opened projects need, from Overpass (preview unless --apply)" },
+  "projects segments":    { args: "[SYSTEM ...] [--apply] [--refresh] [--world]", desc: "Clip saved route geometry to each opened project's section (preview unless --apply)" },
+
   // ── Flags ────────────────────────────────────────────────────────────────────
   "flags":                { args: "",                       desc: "Rebuild flags.json from the database" },
 };
